@@ -14,7 +14,7 @@ export default function ReturnChecklist({ classroomId, classroom, onPointsAwarde
   const [error, setError] = useState('');
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(true);
 
   const load = useCallback(async () => {
     if (!classroomId) { setReaders(null); return; }

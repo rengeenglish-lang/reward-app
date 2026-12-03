@@ -208,7 +208,7 @@ function PypTools() {
   </>;
 }
 
-export default function TeacherIssues({ initialSection = 'program' }: { initialSection?: Section }) {
+export default function TeacherIssues({ initialSection = 'program', onOpenBadges }: { initialSection?: Section; onOpenBadges: () => void }) {
   const [section, setSection] = useState<Section>(initialSection);
   const [draft, setDraft] = useState<Draft>(emptyDraft);
   const tabs: Array<[Section, string, string, string]> = [['program', '🗓️', 'Lesson program', 'Your weekly timetable'], ['units', '📘', 'Unit plans', 'Type or scan pictures'], ['notes', '📝', 'Meeting & project notes', 'Type or scan a photo'], ['students', '🧠', 'Student analysis', 'Academic & behaviour'], ['annual', '📅', 'Yearly programs', 'English department calendar'], ['pyp', '🌟', 'PYP', 'Themes, projects & planning'], ['oneonone', '🤝', 'One-on-one roster', 'Weak students first']];
@@ -218,6 +218,7 @@ export default function TeacherIssues({ initialSection = 'program' }: { initialS
     <p className="subhead">Your lesson program, meeting notes, student analysis and school projects in one place.</p>
     <TodayStrip />
     <div className="hub-tiles" role="tablist">{tabs.map(([id, icon, label, note]) => <button key={id} role="tab" aria-selected={section === id} className={`hub-tile ${section === id ? 'active' : ''}`} onClick={() => setSection(id)}><span className="hub-tile-icon" aria-hidden="true">{icon}</span><strong>{label}</strong><small>{note}</small></button>)}</div>
+    <button type="button" className="teacher-badges-action" onClick={onOpenBadges}>💛 <span><strong>Classroom badges</strong><small>Choose and award badges to students</small></span><span aria-hidden="true">›</span></button>
     {section === 'program' && <LessonProgram />}
     {section === 'units' && <UnitPlans />}
     {section === 'notes' && <MeetingNotes draft={draft} setDraft={setDraft} />}

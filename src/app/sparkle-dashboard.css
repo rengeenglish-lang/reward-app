@@ -89,6 +89,8 @@
 .sparkle-dashboard .dojo-award-action{width:100%}
 .sparkle-dashboard .dojo-pts{right:44px}
 .sparkle-dashboard .dojo-view-toggle{margin-left:auto}
+.sparkle-dashboard .timer-icon-toggle{width:40px;min-width:40px;height:38px;display:inline-flex;align-items:center;justify-content:center;padding:0;border:1px solid #ded5f6;border-radius:12px;background:#fff;color:#55427f}
+.sparkle-dashboard .timer-icon-toggle:hover{border-color:#b7a4ec;background:#f8f5ff}
 .sparkle-dashboard .points-visibility-toggle{width:40px;min-width:40px;padding:0}
 .sparkle-dashboard .classroom-tool-shortcut{min-height:36px;padding:0 10px;font-size:11px}
 .sparkle-dashboard .dojo-tile.add-student-tile{align-items:center;justify-content:center;min-height:102px;border:2px dashed #b9a8e8;background:#fbf9ff;color:#6047b4;box-shadow:none;cursor:pointer}
