@@ -302,6 +302,8 @@ button.student-avatar:hover{transform:scale(1.06)}
 .sp-head h2{margin:0;font-size:26px}
 .sp-head p{margin:2px 0 0;color:#5d6a7d}
 .sp-stats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.sp-lucky-you{display:flex;align-items:center;gap:12px;width:100%;margin:10px 0 4px;padding:12px 16px;border:1px solid #e1d7fa;border-radius:16px;background:linear-gradient(100deg,#f5f0ff,#fff8e7);color:#342b5a;text-align:left;cursor:pointer;box-shadow:0 3px 0 #dfd3f5;transition:transform .14s,box-shadow .14s}
+.sp-lucky-you:hover{transform:translateY(-2px);box-shadow:0 5px 0 #dfd3f5}.sp-lucky-you>span:first-child{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:13px;background:#fff;font-size:24px}.sp-lucky-you>span:nth-child(2){display:grid;gap:2px;flex:1}.sp-lucky-you strong{font-size:14px}.sp-lucky-you small{color:#69758c;font-size:12px}.sp-lucky-you>b{font-size:20px;color:#7155c8}
 .sp-title{margin:18px 0 8px;font-size:17px}
 .sp-empty{margin:0;padding:12px 14px;border-radius:14px;background:#f7f3e8;color:#5d6a7d;font-size:13px}
 .sp-certs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}

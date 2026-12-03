@@ -12,7 +12,7 @@ const shortName = (name: string) => {
 };
 
 /** One student's own page: today's points, badges and every certificate they have earned. Opens when a student is clicked. */
-export default function StudentProfile({ student, classroomId, classroom, onClose }: { student: ProfileStudent; classroomId: string; classroom: string; onClose: () => void }) {
+export default function StudentProfile({ student, classroomId, classroom, onClose, onLuckyYou }: { student: ProfileStudent; classroomId: string; classroom: string; onClose: () => void; onLuckyYou: (studentId: string) => void }) {
   const [fun, setFun] = useState<{ badges: string[]; certificates: { date: string; classroom: string }[] }>({ badges: [], certificates: [] });
   const [printing, setPrinting] = useState<number | null>(null);
 
@@ -51,6 +51,9 @@ export default function StudentProfile({ student, classroomId, classroom, onClos
           {student.streak > 0 ? <span className="chip-stat">🔥 Streak <b>{student.streak}</b> {student.streak === 1 ? 'day' : 'days'}</span> : <span className="chip-stat">🌱 Start your streak today</span>}
           <span className="chip-stat">🏅 Certificates <b>{fun.certificates.length}</b></span>
         </div>
+        <button type="button" className="sp-lucky-you" onClick={() => onLuckyYou(student.id)} aria-label={`Spin The Lucky You wheel for ${shortName(student.name)}`}>
+          <span aria-hidden="true">🎡</span><span><strong>The Lucky You</strong><small>Spin for a point award for {shortName(student.name)}</small></span><b aria-hidden="true">→</b>
+        </button>
 
         <h3 className="sp-title">Certificates</h3>
         {fun.certificates.length === 0 ? (
