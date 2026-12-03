@@ -3,6 +3,7 @@
 import { redirect } from 'next/navigation';
 import argon2 from 'argon2';
 import { z } from 'zod';
+import { head } from '@vercel/blob';
 import { sqlClient } from '@/lib/db';
 import { createSession, requireTutor, revokeSession } from '@/lib/session';
 
@@ -56,7 +57,7 @@ export async function getInitialData() {
   const [classrooms,groups,students,prizes,recentDraws] = await Promise.all([
     sql`SELECT id,name FROM classrooms WHERE archived_at IS NULL ORDER BY name`,
     sql`SELECT g.id,g.name,g.grade_label,g.classroom_id,c.name AS classroom_name FROM groups g JOIN classrooms c ON c.id=g.classroom_id WHERE g.archived_at IS NULL AND c.archived_at IS NULL ORDER BY c.name,g.name`,
-    sql`SELECT s.id,s.display_name,s.avatar_key,s.group_id,g.classroom_id,c.name AS classroom_name,
+    sql`SELECT s.id,s.display_name,s.avatar_key,s.avatar_image_path,s.group_id,g.classroom_id,c.name AS classroom_name,
       COALESCE(points.total,0)::int AS lifetime_points,
       COALESCE(points.homework_complete,0)::int AS homework_complete,
       COALESCE(points.class_participation,0)::int AS class_participation,
@@ -223,7 +224,19 @@ export async function createStudent(classroomId: string,displayName: string,avat
 }
 export async function archiveStudent(id: string) { await requireTutor(); const key=uuid.parse(id); await sqlClient()`UPDATE students SET archived_at=now(),updated_at=now() WHERE id=${key} AND archived_at IS NULL`; }
 export async function updateStudent(id:string,displayName:string) { await requireTutor(); const key=uuid.parse(id),person=name.parse(displayName); const rows=await sqlClient()`UPDATE students SET display_name=${person},updated_at=now() WHERE id=${key} AND archived_at IS NULL RETURNING id,display_name`; if(!rows.length) throw new Error('Active student not found'); return rows[0]; }
-export async function updateStudentAvatar(id:string,avatarKey:string) { await requireTutor(); const key=uuid.parse(id),avatar=z.enum(avatarKeys).parse(avatarKey); const rows=await sqlClient()`UPDATE students SET avatar_key=${avatar},updated_at=now() WHERE id=${key} AND archived_at IS NULL RETURNING id,avatar_key`; if(!rows.length) throw new Error('Active student not found'); return rows[0]; }
+export async function updateStudentCard(id:string,displayName:string,avatarKey:string,pathname:string|null) {
+  await requireTutor();
+  const key=uuid.parse(id),person=name.parse(displayName),avatar=z.enum(avatarKeys).parse(avatarKey),imagePath=pathname===null?null:z.string().min(1).max(500).parse(pathname);
+  if(imagePath){
+    if(!imagePath.startsWith(`student-avatars/${key}/`)) throw new Error('Invalid student avatar image.');
+    const image=await head(imagePath);
+    if(!['image/jpeg','image/png','image/webp'].includes(image.contentType||'')) throw new Error('Choose a JPEG, PNG or WebP avatar.');
+    if(image.size>5*1024*1024) throw new Error('Avatar images must be 5 MB or smaller.');
+  }
+  const rows=await sqlClient()`UPDATE students SET display_name=${person},avatar_key=${avatar},avatar_image_path=${imagePath},updated_at=now() WHERE id=${key} AND archived_at IS NULL RETURNING id,display_name,avatar_key,avatar_image_path`;
+  if(!rows.length) throw new Error('Active student not found');
+  return rows[0];
+}
 export async function createStudents(classroomId:string,displayNames:string[]): Promise<Array<{id:string;display_name:string;avatar_key:string;group_id:string}>> {
   await requireTutor(); const classroom=uuid.parse(classroomId),people=z.array(name).min(1).max(100).parse(displayNames),sql=sqlClient();
   let groups=await sql`SELECT id FROM groups WHERE classroom_id=${classroom} AND archived_at IS NULL ORDER BY created_at,id LIMIT 1`;

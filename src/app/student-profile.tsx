@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { kindnessBadges, readStudentFun } from './classroom-fun';
 
-export type ProfileStudent = { id: string; name: string; avatar: string; streak: number; points: number };
+export type ProfileStudent = { id: string; name: string; avatar: string; avatarImagePath?: string | null; streak: number; points: number };
 
 const shortName = (name: string) => {
   const p = name.trim().split(/\s+/).filter(Boolean);
@@ -40,7 +40,7 @@ export default function StudentProfile({ student, classroomId, classroom, onClos
       <section className="sp-card" role="dialog" aria-modal="true" aria-labelledby="sp-title">
         <button className="sp-close" onClick={onClose} aria-label="Close student page"><X size={20} /></button>
         <div className="sp-head">
-          <span className="sp-avatar" aria-hidden="true">{student.avatar}</span>
+          <span className="sp-avatar" aria-hidden="true">{student.avatarImagePath?<img src={`/api/student-avatars/image?id=${encodeURIComponent(student.id)}`} alt=""/>:student.avatar}</span>
           <div>
             <h2 id="sp-title">{shortName(student.name)}</h2>
             <p>{classroom}</p>

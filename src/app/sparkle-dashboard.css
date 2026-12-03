@@ -83,6 +83,17 @@
 .sparkle-dashboard .dojo-student-open:focus-visible{outline:3px solid #7254db;outline-offset:3px;border-radius:12px}
 .sparkle-dashboard .dojo-award-action{display:flex;align-items:center;justify-content:center;gap:4px;min-height:28px;padding:3px 10px;border:1px solid #dfd5ff;border-radius:9px;background:#f6f2ff;color:#6347bd;font-size:11px;font-weight:900;cursor:pointer}
 .sparkle-dashboard .dojo-award-action:hover{border-color:#a58bec;background:#eee8ff}
+.sparkle-dashboard .dojo-edit-action{position:absolute;z-index:4;top:8px;right:8px;width:30px;height:30px;display:grid;place-items:center;padding:0;border:1px solid #dedfed;border-radius:10px;background:#fff;color:#526078;cursor:pointer;box-shadow:0 2px 6px #34235b12}
+.sparkle-dashboard .dojo-edit-action:hover{border-color:#a58bec;background:#f8f5ff;color:#6347bd}
+.sparkle-dashboard .student-avatar-photo{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.sparkle-dashboard .dojo-award-action{width:100%}
+.sparkle-dashboard .dojo-pts{right:44px}
+.sparkle-dashboard .dojo-view-toggle{margin-left:auto}
+.sparkle-dashboard .points-visibility-toggle{width:40px;min-width:40px;padding:0}
+.sparkle-dashboard .classroom-tool-shortcut{min-height:36px;padding:0 10px;font-size:11px}
+.sparkle-dashboard .dojo-tile.add-student-tile{align-items:center;justify-content:center;min-height:102px;border:2px dashed #b9a8e8;background:#fbf9ff;color:#6047b4;box-shadow:none;cursor:pointer}
+.sparkle-dashboard .dojo-tile.add-student-tile:hover{border-color:#7654d8;background:#f4efff;box-shadow:0 8px 18px #6b52bd18}
+.sparkle-dashboard .add-student-plus{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:#eee8ff;color:#6347bd;font-size:32px;line-height:1}
 .sparkle-dashboard .return-checklist .reader-collapse-button{display:grid;place-items:center;flex:none;width:40px;height:40px;margin-left:auto;border:1px solid #e2dcf2;border-radius:12px;background:#fff;color:#5943a4;cursor:pointer}
 .sparkle-dashboard .return-checklist .reader-collapse-button:hover{border-color:#b9a7eb;background:#f8f5ff}
 .sparkle-dashboard .return-checklist .reader-collapse-button:focus-visible{outline:3px solid #7254db;outline-offset:2px}
