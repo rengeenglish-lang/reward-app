@@ -295,6 +295,7 @@
 button.student-avatar{border:0;padding:0;font-size:inherit;cursor:pointer}
 button.student-avatar:hover{transform:scale(1.06)}
 .sp-overlay{position:fixed;inset:0;z-index:96;display:grid;place-items:center;padding:16px;background:rgba(15,12,38,.62);backdrop-filter:blur(3px)}
+.sp-overlay.student-mode-profile{z-index:1400;background:rgba(24,25,57,.68)}
 .sp-card{position:relative;width:min(760px,100%);max-height:calc(100dvh - 32px);overflow:auto;padding:24px;border-radius:26px;background:#fff;color:#27364b;box-shadow:0 30px 80px #0007}
 .sp-close{position:absolute;top:14px;right:14px;width:40px;height:40px;border:0;border-radius:50%;background:#f1ede2;color:#27364b;display:grid;place-items:center;cursor:pointer}
 .sp-head{display:flex;align-items:center;gap:16px;margin-bottom:14px;padding-right:44px}

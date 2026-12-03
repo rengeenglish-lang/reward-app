@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { kindnessBadges, readStudentFun } from './classroom-fun';
 
-export type ProfileStudent = { id: string; name: string; avatar: string; streak: number; points: number; possible: number };
+export type ProfileStudent = { id: string; name: string; avatar: string; streak: number; points: number };
 
 const shortName = (name: string) => {
   const p = name.trim().split(/\s+/).filter(Boolean);
@@ -12,7 +12,7 @@ const shortName = (name: string) => {
 };
 
 /** One student's own page: today's points, badges and every certificate they have earned. Opens when a student is clicked. */
-export default function StudentProfile({ student, classroomId, classroom, onClose }: { student: ProfileStudent; classroomId: string; classroom: string; onClose: () => void }) {
+export default function StudentProfile({ student, classroomId, classroom, studentMode = false, onClose }: { student: ProfileStudent; classroomId: string; classroom: string; studentMode?: boolean; onClose: () => void }) {
   const [fun, setFun] = useState<{ badges: string[]; certificates: { date: string; classroom: string }[] }>({ badges: [], certificates: [] });
   const [printing, setPrinting] = useState<number | null>(null);
 
@@ -36,7 +36,7 @@ export default function StudentProfile({ student, classroomId, classroom, onClos
   };
 
   return (
-    <div className="sp-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+    <div className={`sp-overlay${studentMode ? ' student-mode-profile' : ''}`} onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <section className="sp-card" role="dialog" aria-modal="true" aria-labelledby="sp-title">
         <button className="sp-close" onClick={onClose} aria-label="Close student page"><X size={20} /></button>
         <div className="sp-head">
@@ -47,14 +47,14 @@ export default function StudentProfile({ student, classroomId, classroom, onClos
           </div>
         </div>
         <div className="sp-stats">
-          <span className="chip-stat">⭐ Today <b>{student.points}</b>/{student.possible}</span>
-          <span className="chip-stat">🔥 Streak <b>{student.streak}</b> {student.streak === 1 ? 'day' : 'days'}</span>
+          <span className="chip-stat">⭐ Points <b>{student.points}</b></span>
+          {student.streak > 0 ? <span className="chip-stat">🔥 Streak <b>{student.streak}</b> {student.streak === 1 ? 'day' : 'days'}</span> : <span className="chip-stat">🌱 Start your streak today</span>}
           <span className="chip-stat">🏅 Certificates <b>{fun.certificates.length}</b></span>
         </div>
 
         <h3 className="sp-title">Certificates</h3>
         {fun.certificates.length === 0 ? (
-          <p className="sp-empty">No certificates yet. Make one in Fun &amp; focus, then Certificate, and it will appear here.</p>
+          <p className="sp-empty">No certificates yet. Keep showing kindness and effort—your certificates will appear here.</p>
         ) : (
           <ul className="sp-certs">
             {fun.certificates.map((c, i) => (
