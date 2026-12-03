@@ -12,7 +12,7 @@ const shortName = (name: string) => {
 };
 
 /** One student's own page: today's points, badges and every certificate they have earned. Opens when a student is clicked. */
-export default function StudentProfile({ student, classroomId, classroom, studentMode = false, onClose }: { student: ProfileStudent; classroomId: string; classroom: string; studentMode?: boolean; onClose: () => void }) {
+export default function StudentProfile({ student, classroomId, classroom, onClose }: { student: ProfileStudent; classroomId: string; classroom: string; onClose: () => void }) {
   const [fun, setFun] = useState<{ badges: string[]; certificates: { date: string; classroom: string }[] }>({ badges: [], certificates: [] });
   const [printing, setPrinting] = useState<number | null>(null);
 
@@ -36,7 +36,7 @@ export default function StudentProfile({ student, classroomId, classroom, studen
   };
 
   return (
-    <div className={`sp-overlay${studentMode ? ' student-mode-profile' : ''}`} onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+    <div className="sp-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <section className="sp-card" role="dialog" aria-modal="true" aria-labelledby="sp-title">
         <button className="sp-close" onClick={onClose} aria-label="Close student page"><X size={20} /></button>
         <div className="sp-head">
