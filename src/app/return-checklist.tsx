@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import { getReaders, setReaderStatus } from './actions';
 import { avatarEmoji } from './avatars';
 import type { Reader, ReadersData } from './book-picker';
@@ -13,6 +14,7 @@ export default function ReturnChecklist({ classroomId, classroom, onPointsAwarde
   const [error, setError] = useState('');
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
+  const [collapsed, setCollapsed] = useState(false);
 
   const load = useCallback(async () => {
     if (!classroomId) { setReaders(null); return; }
@@ -58,24 +60,27 @@ export default function ReturnChecklist({ classroomId, classroom, onPointsAwarde
         <div><h2 id="return-checklist-title">BOOK RETURN CHECKLIST</h2><p>{classroom || 'Your class'} · {out.length === 0 ? 'every book is back 🎉' : `${out.length} ${out.length === 1 ? 'book' : 'books'} still out`}</p></div>
         {out.length > 1 && <button type="button" className="fun-action primary" disabled={busy !== null} onClick={returnAll}>✅ Mark all returned</button>}
         {onOpenReaders && <button type="button" className="text-link" onClick={onOpenReaders}>Open Our Readers</button>}
+        <button type="button" className="reader-collapse-button" aria-expanded={!collapsed} aria-controls="return-checklist-content" aria-label={collapsed ? 'Expand book return checklist' : 'Collapse book return checklist'} title={collapsed ? 'Expand checklist' : 'Collapse checklist'} onClick={() => setCollapsed(value => !value)}>{collapsed ? <ChevronDown size={19}/> : <ChevronUp size={19}/>}</button>
       </div>
-      {error && <p className="book-error" role="alert">{error}</p>}
-      {note && <p className="readers-note" role="status">{note}</p>}
-      {readers && out.length === 0 && !error && <p className="readers-empty">{readers.rows.length ? 'Nobody owes a book. 🎉' : 'No books given out yet.'}</p>}
-      {out.length > 0 && (
-        <ul className="readers-list">
-          {out.map((r) => (
-            <li key={r.id} className="reader-row">
-              <span className="reader-avatar" aria-hidden="true">{avatarEmoji[r.avatar_key] || '🙂'}</span>
-              <span className="reader-who"><strong>{shortName(r.student)}</strong><small>📖 {r.title}</small></span>
-              <div className="reader-status-options" role="group" aria-label={`Book status for ${shortName(r.student)} · ${r.title}`}>
-                <button type="button" className="reader-status-option" disabled={busy === r.id} onClick={() => setStatus(r, 'returned')}>✅ Returned</button>
-                <button type="button" className="reader-status-option lost" disabled={busy === r.id} onClick={() => setStatus(r, 'lost')}>⚠️ Lost</button>
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
+      {!collapsed && <div id="return-checklist-content">
+        {error && <p className="book-error" role="alert">{error}</p>}
+        {note && <p className="readers-note" role="status">{note}</p>}
+        {readers && out.length === 0 && !error && <p className="readers-empty">{readers.rows.length ? 'Nobody owes a book. 🎉' : 'No books given out yet.'}</p>}
+        {out.length > 0 && (
+          <ul className="readers-list">
+            {out.map((r) => (
+              <li key={r.id} className="reader-row">
+                <span className="reader-avatar" aria-hidden="true">{avatarEmoji[r.avatar_key] || '🙂'}</span>
+                <span className="reader-who"><strong>{shortName(r.student)}</strong><small>📖 {r.title}</small></span>
+                <div className="reader-status-options" role="group" aria-label={`Book status for ${shortName(r.student)} · ${r.title}`}>
+                  <button type="button" className="reader-status-option" disabled={busy === r.id} onClick={() => setStatus(r, 'returned')}>✅ Returned</button>
+                  <button type="button" className="reader-status-option lost" disabled={busy === r.id} onClick={() => setStatus(r, 'lost')}>⚠️ Lost</button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>}
     </section>
   );
 }
