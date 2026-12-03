@@ -96,6 +96,40 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.app-shell.sparkle-dashboard[data-theme] .topbar-class-selector {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 3px 7px;
+  border: 1px solid color-mix(in srgb, var(--theme-accent, #8066b7) 28%, white);
+  border-radius: 9px;
+  background: #ffffffc9;
+  color: var(--theme-dark, #34304f);
+  cursor: pointer;
+}
+.app-shell.sparkle-dashboard[data-theme] .topbar-class-selector:focus-within {
+  outline: 3px solid color-mix(in srgb, var(--theme-accent, #8066b7) 35%, white);
+  outline-offset: 2px;
+}
+.app-shell.sparkle-dashboard[data-theme] .topbar-class-selector select {
+  width: auto;
+  max-width: 145px;
+  min-width: 28px;
+  padding: 0;
+  border: 0;
+  appearance: none;
+  background: transparent;
+  color: inherit;
+  font: 900 12px/1.2 var(--display);
+  text-overflow: ellipsis;
+  cursor: inherit;
+}
+.app-shell.sparkle-dashboard[data-theme] .topbar-class-selector select:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.app-shell.sparkle-dashboard[data-theme] .topbar-class-selector svg { flex: none; }
 .app-shell.sparkle-dashboard[data-theme] .topbar-greeting-copy {
   color: var(--theme-dark, #34304f);
   font-size: 11px;
@@ -315,6 +349,7 @@
   .app-shell.sparkle-dashboard[data-theme] .sparkle-today .welcome-row:before { display: none; }
   .app-shell.sparkle-dashboard[data-theme] .topbar-classroom-greeting { gap: 5px; margin-inline: 7px; padding-inline: 8px; }
   .app-shell.sparkle-dashboard[data-theme] .topbar-classroom-greeting strong { font-size: 11px; }
+  .app-shell.sparkle-dashboard[data-theme] .topbar-class-selector select { max-width: 105px; font-size: 11px; }
   .app-shell.sparkle-dashboard[data-theme] .topbar-greeting-copy,
   .app-shell.sparkle-dashboard[data-theme] .topbar-greeting-mascot { display: none; }
   .app-shell.sparkle-dashboard[data-theme] .topbar > .fun-goal-strip { flex-basis: 170px; min-width: 150px; }
@@ -338,6 +373,7 @@
   .app-shell.sparkle-dashboard[data-theme] .crumb strong { display: none; }
   .app-shell.sparkle-dashboard[data-theme] .topbar-classroom-greeting { grid-area: greeting; min-width: 0; max-width: none; margin: 0; }
   .app-shell.sparkle-dashboard[data-theme] .topbar-classroom-greeting strong { font-size: 10px; }
+  .app-shell.sparkle-dashboard[data-theme] .topbar-class-selector select { max-width: 118px; font-size: 11px; }
   .app-shell.sparkle-dashboard[data-theme] .topbar > .fun-goal-strip { grid-area: goal; flex: none; min-width: 0; padding: 4px 6px; gap: 5px; }
   .app-shell.sparkle-dashboard[data-theme] .topbar > .fun-goal-strip .fun-goal-icon { display: none; }
   .app-shell.sparkle-dashboard[data-theme] .topbar > .fun-goal-strip .fun-goal-percent { font-size: 9px; }
