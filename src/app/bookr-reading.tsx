@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getBookrExtras, getBookrReads, setBookrExtra, setBookrRead, setBookrReadMany, setBookrWeekForStudent, type BookrRead } from './bookr-reads-actions';
 import { playGoalSound } from './goal-sounds';
 import { bookrWeeks, isIssued, issueDate } from '@/lib/bookr-schedule';
-import TopReaderOverlay, { loadTopReader, type TopReader } from './top-reader';
+import TopReaderOverlay, { loadReaderToCelebrate, type TopReader } from './top-reader';
 
 export type ReaderStudent = { id: string; name: string; avatar: string; classroomId: string };
 export type ReaderClass = { id: string; name: string };
@@ -33,8 +33,8 @@ function ExtraBooks({ name, value, onChange }: { name: string; value: number; on
 
 /**
  * BOOKR reading list: tick who has read each of the week's three books and who has not, and add your own
- * number of extra books for students who read more than the homework. Ticks and extras together decide the best reader,
- * who is congratulated whenever this list opens for a class.
+ * number of extra books for students who read more than the homework. Ticks and extras rank readers; celebrations rotate so
+ * one student is not featured more than three days in a row.
  */
 export default function BookrReading({ classrooms, students, startFriday, initialClassroomId }: { classrooms: ReaderClass[]; students: ReaderStudent[]; startFriday: string; initialClassroomId: string }) {
   const [classroomId, setClassroomId] = useState(initialClassroomId || classrooms[0]?.id || '');
@@ -63,7 +63,7 @@ export default function BookrReading({ classrooms, students, startFriday, initia
   /** Ticked books plus the extra books you added: this is what makes the best reader. */
   const totalOf = useCallback((id: string) => (ticks.get(id) ?? 0) + (extras.get(id) ?? 0), [ticks, extras]);
 
-  // Open (or switch) a class: load what has been read, then congratulate the top reader.
+  // Open (or switch) a class: load reading data, then show at most one rotating reader celebration per day.
   useEffect(() => {
     if (!classroomId) return;
     let live = true;
@@ -74,7 +74,7 @@ export default function BookrReading({ classrooms, students, startFriday, initia
         setRead(new Set(rows.map((r) => cell(r.student_id, r.week, r.book))));
         const extraMap = new Map(extraRows.map((e) => [e.student_id, e.extra]));
         setExtras(extraMap); setReady(true); setLoaded(true);
-        loadTopReader(classroomId, studentsRef.current.filter((s) => s.classroomId === classroomId)).then((top) => { if (live && top) { setCelebrate(top); playGoalSound('full'); } }).catch(() => undefined);
+        loadReaderToCelebrate(classroomId, studentsRef.current.filter((s) => s.classroomId === classroomId)).then((top) => { if (live && top) { setCelebrate(top); playGoalSound('full'); } }).catch(() => undefined);
       })
       .catch(() => { if (live) { setReady(false); setLoaded(true); } });
     return () => { live = false; };
@@ -123,7 +123,7 @@ export default function BookrReading({ classrooms, students, startFriday, initia
 
   return (
     <section className="panel bookr-reading" aria-labelledby="bookr-reading-title">
-      <div className="panel-title"><div className="panel-icon coral">✅</div><div><h2 id="bookr-reading-title">Read / not read</h2><p>Pick a class and a week, then tick the students who have read each book. Add your own number of extra books for students who read more than the homework. The student with the most books is the best reader and is congratulated whenever this list opens.</p></div></div>
+      <div className="panel-title"><div className="panel-icon coral">✅</div><div><h2 id="bookr-reading-title">Read / not read</h2><p>Pick a class and a week, then tick the students who have read each book. Add your own number of extra books for students who read more than the homework. Reader celebrations rotate so one student is not featured more than three days in a row.</p></div></div>
       <p className="bookr-points-note" role="note">⭐ Every book read earns <strong>double points</strong> (2 points) automatically, including extra books. Unticking a book takes its points back.</p>
 
       <div className="bookr-reading-pick">
