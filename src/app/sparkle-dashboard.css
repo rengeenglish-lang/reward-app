@@ -139,7 +139,22 @@
 .book-return-later{margin-top:8px;padding:9px 12px;border:0;background:transparent;color:#766c8d;font-size:12px;font-weight:800;text-decoration:underline;text-underline-offset:3px}
 .book-return-later:hover{color:#594082}
 @keyframes book-reminder-in{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+.student-welcome-backdrop{position:fixed;z-index:275;inset:0;display:grid;place-items:center;padding:20px;background:rgba(39,31,78,.52);backdrop-filter:blur(5px)}
+.student-welcome-card{position:relative;isolation:isolate;overflow:hidden;width:min(100%,520px);display:flex;flex-direction:column;align-items:center;padding:36px 34px 30px;border:2px solid #fff;border-radius:30px;background:radial-gradient(circle at 8% 9%,#ffe38b 0 5%,transparent 18%),radial-gradient(circle at 92% 88%,#a7eee0 0 6%,transparent 23%),linear-gradient(145deg,#fff,#fff8ee);box-shadow:0 28px 90px #201b3a66;text-align:center;animation:student-welcome-in .32s cubic-bezier(.2,1.2,.3,1)}
+.student-welcome-close{position:absolute;top:12px;right:12px;z-index:2;display:grid;place-items:center;width:38px;height:38px;border:1px solid #e7e0f1;border-radius:50%;background:#fff;color:#4f476c;cursor:pointer}
+.student-welcome-sparkle{position:absolute;top:15px;left:19px;color:#f1b735;font-size:24px;animation:student-sparkle 2s ease-in-out infinite alternate}
+.student-welcome-avatar{display:grid;place-items:center;width:84px;height:84px;margin-bottom:16px;border:4px solid #fff;border-radius:28px;background:linear-gradient(145deg,#ffebac,#f5ddff);box-shadow:0 8px 20px #66519724;font-size:48px}
+.student-welcome-avatar img{width:100%;height:100%;border-radius:23px;object-fit:cover}
+.student-welcome-eyebrow{margin:0 0 7px;color:#7353c4;font-size:10px;font-weight:900;letter-spacing:1.5px}
+.student-welcome-card h2{max-width:430px;margin:0;color:#2b3159;font:900 clamp(24px,5vw,32px)/1.12 var(--font-playful),var(--font-rounded),sans-serif}
+.student-welcome-message{max-width:410px;margin:13px 0 22px;color:#5c6880;font-size:16px;line-height:1.55}
+.student-welcome-action{min-height:46px;padding:0 20px;border:0;border-radius:15px;background:linear-gradient(100deg,#7b50df,#dc59a4);box-shadow:0 4px 0 #573d9b;color:#fff;font:800 14px var(--font-rounded),sans-serif;cursor:pointer;transition:transform .14s,filter .14s}
+.student-welcome-action:hover{filter:brightness(1.07);transform:translateY(-2px)}
+@keyframes student-welcome-in{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes student-sparkle{from{transform:rotate(-10deg) scale(.92)}to{transform:rotate(14deg) scale(1.13)}}
 @media(prefers-reduced-motion:reduce){.book-return-reminder{animation:none}}
+@media(prefers-reduced-motion:reduce){.student-welcome-card,.student-welcome-sparkle{animation:none}}
+@media(max-width:520px){.student-welcome-card{padding:32px 22px 24px;border-radius:24px}.student-welcome-avatar{width:72px;height:72px;border-radius:23px;font-size:42px}.student-welcome-avatar img{border-radius:18px}.student-welcome-message{font-size:14px}}
 .sparkle-dashboard .roster-card,.sparkle-dashboard .champion-section,.sparkle-dashboard .stat-card,.sparkle-dashboard .insight-card{border:1px solid var(--spark-line)!important;border-radius:21px!important;background:#fff!important;box-shadow:0 14px 38px #3c2b7510!important}
 .sparkle-dashboard .roster-head{background:linear-gradient(100deg,#fff,#fbfaff);border-color:var(--spark-line)}
 .sparkle-dashboard .roster-title{color:#292e55}
