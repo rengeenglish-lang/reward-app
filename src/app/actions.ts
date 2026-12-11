@@ -253,7 +253,7 @@ export async function getGroupRoster(groupId: string,recordDate: string) {
 }
 export async function awardStudentPoints(studentId:string,groupId:string,criterion:string,points:number) {
   const tutor=await requireTutor();
-  const student=uuid.parse(studentId),group=uuid.parse(groupId),key=pointCriterion.parse(criterion),amount=z.number().int().min(1).max(1000).parse(points),date=new Intl.DateTimeFormat('en-CA',{timeZone:tutor.timezone,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  const student=uuid.parse(studentId),group=uuid.parse(groupId),key=pointCriterion.parse(criterion),amount=z.number().int().min(-1000).max(1000).refine(v=>v!==0,'Points cannot be zero').parse(points),date=new Intl.DateTimeFormat('en-CA',{timeZone:tutor.timezone,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
   const rows=await sqlClient()`INSERT INTO student_point_awards(student_id,group_id,criterion,points,awarded_on)
     SELECT s.id,s.group_id,${key},${amount},${date}::date FROM students s JOIN groups g ON g.id=s.group_id
     WHERE s.id=${student} AND s.group_id=${group} AND s.archived_at IS NULL AND g.archived_at IS NULL
