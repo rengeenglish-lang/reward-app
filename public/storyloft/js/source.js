@@ -1,5 +1,6 @@
 /** A book the flipper can draw: { count, aspect, render(), text(), close() }. PDFs and the built-in books look the same from outside. */
-import { samples, drawSample, SAMPLE_W, SAMPLE_H } from './samples.js';
+import { samples } from './samples.js';
+import { drawSample, SAMPLE_W, SAMPLE_H } from './art.js';
 
 const here = (path) => new URL(`../vendor/${path}`, import.meta.url).href;
 let library;
