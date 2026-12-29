@@ -63,7 +63,7 @@ export function drawSample(ctx, book, index, w, h) {
   } else {
     c.fillStyle = book.ink; let y = 885;
     if (page.title) { c.font = `800 64px ${FONT}`; c.fillText(page.title, 450, y); y += 64; }
-    const size = book.big ? 58 : 41, step = book.big ? 68 : 54; // books for the youngest have large print
+    const [size, step] = book.big === 'mid' ? [45, 55] : book.big ? [58, 68] : [41, 54]; // large print for the youngest, a little smaller from 5 to 7
     c.font = `600 ${size}px ${FONT}`; const lines = wrap(page.text, 760); if (!page.title) y += (3 - lines.length) * step * 0.45;
     lines.forEach((t, i) => c.fillText(t, 450, y + i * step));
     c.font = `600 26px ${FONT}`; c.globalAlpha = .55; c.fillText(index + 1, index % 2 ? 60 : 840, 1085); c.globalAlpha = 1;

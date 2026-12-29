@@ -2,13 +2,13 @@
 import { maker, animal, thing, turned, bg, land, E, R, P, S, bar, L, T, at, say, shadow } from './kit.js';
 import { c } from './art.js';
 
-const book = maker('peek', { line: 5, lineColor: '#4a2f24', eye: 'dot', fill: 'speckle', colors: { red: '#dd4a3a', orange: '#ee8f3c', yellow: '#f6c94c', green: '#5f9f58', lime: '#b4cf72', blue: '#4b86b8', aqua: '#a9d5dc', pink: '#f2b3b5', rose: '#e08a90', purple: '#8b6aa6', brown: '#96684a', tan: '#d9aa78', cream: '#fbf0d9', white: '#fffdf7', grey: '#aeb2b8', black: '#3d3336', paper: '#fffaf0' } });
-const floor = (k = 'lime', y = 660) => { bg('paper'); land(k, y, 6, 1); };
-const show = (k, draw) => { bg('paper'); E(k, 450, 430, 380, 350, 0, { bare: 1 }); draw(); };
-const back = (k, draw) => { bg(k); E('paper', 450, 720, 390, 360, 0, { bare: 1 }); draw(); };
+export const book = maker('peek', { line: 5, lineColor: '#4a2f24', eye: 'dot', fill: 'speckle', colors: { red: '#dd4a3a', orange: '#ee8f3c', yellow: '#f6c94c', green: '#5f9f58', lime: '#b4cf72', blue: '#4b86b8', aqua: '#a9d5dc', pink: '#f2b3b5', rose: '#e08a90', purple: '#8b6aa6', brown: '#96684a', tan: '#d9aa78', cream: '#fbf0d9', white: '#fffdf7', grey: '#aeb2b8', black: '#3d3336', paper: '#fffaf0' } });
+export const floor = (k = 'lime', y = 660) => { bg('paper'); land(k, y, 6, 1); };
+export const show = (k, draw) => { bg('paper'); E(k, 450, 430, 380, 350, 0, { bare: 1 }); draw(); };
+export const back = (k, draw) => { bg(k); E('paper', 450, 720, 390, 360, 0, { bare: 1 }); draw(); };
 const gift = (k, x, y, s, wide = 1, tall = 1) => at(x, y, s, () => { const w = 150 * wide, h = 230 * tall; R(k, -w, -h, w * 2, h, 10); R('yellow', -20, -h, 40, h, 2); R('yellow', -w, -h * .62, w * 2, 36, 2); for (const e of [-1, 1]) S('yellow', 0, -h, e * 40, -h - 76, e * 104, -h - 56, e * 84, -h - 4); });
 const knock = (k, wall, clue, x, y) => { bg(wall); land('tan', 690); thing('door', 450, 760, 1.65, k); say(clue, x, y + 6, 84, 'red', -.08); };
-const behind = (k) => { bg('aqua'); land('lime', 640, 8); return () => { thing('bush', 450, 780, 2.7, k); }; };
+export const behind = (k) => { bg('aqua'); land('lime', 640, 8); return () => { thing('bush', 450, 780, 2.7, k); }; };
 const branches = () => { P('brown', 390, 800, 410, 400, 330, 260, 150, 200, 160, 180, 340, 210, 420, 300, 440, 90, 470, 90, 480, 300, 600, 180, 760, 130, 770, 150, 620, 230, 510, 400, 530, 800); };
 const room = (draw) => { bg('blue'); P('yellow', 900, 120, 900, 700, 330, 800, 200, 60); shadow('#33414f', draw); };
 

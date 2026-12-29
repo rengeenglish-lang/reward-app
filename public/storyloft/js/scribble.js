@@ -2,11 +2,11 @@
 import { maker, animal, thing, turned, bg, land, E, R, P, S, bar, L, at, say, bubble, eyes, mouth, sleeper, rnd } from './kit.js';
 import { c } from './art.js';
 
-const book = maker('scribble', { line: 6, passes: 2, wobble: 5, lineColor: '#2a2630', eye: 'round', blush: 0, fill: 'crayon', colors: { red: '#e23a2e', orange: '#f2872b', yellow: '#f2bf1d', green: '#3b9a4c', lime: '#93c83e', blue: '#2f78c9', aqua: '#52b9cf', pink: '#f28bab', rose: '#e0557f', purple: '#8455b4', brown: '#8d5a38', tan: '#cf9a5f', cream: '#f0dcae', white: '#e9e6df', grey: '#8f959e', black: '#3a3640', sky: '#dff0f4', sun: '#fdf0c8', blush: '#fbe2e2', mint: '#e2f2dc', dusk: '#dcd8ee' } });
-const goat = (x, y, s, o) => animal('goat', x, y, s, { k: 'aqua', b: 'cream', ...o }), croc = (x, y, s, o) => animal('croc', x, y, s, o), ele = (x, y, s, o) => animal('elephant', x, y, s, { k: 'purple', ...o });
-const ground = () => L('black', 6, () => { c.moveTo(40, 752); for (let x = 40; x < 870; x += 60) c.lineTo(x, 748 + rnd() * 9); });
+export const book = maker('scribble', { line: 6, passes: 2, wobble: 5, lineColor: '#2a2630', eye: 'round', blush: 0, fill: 'crayon', colors: { red: '#e23a2e', orange: '#f2872b', yellow: '#f2bf1d', green: '#3b9a4c', lime: '#93c83e', blue: '#2f78c9', aqua: '#52b9cf', pink: '#f28bab', rose: '#e0557f', purple: '#8455b4', brown: '#8d5a38', tan: '#cf9a5f', cream: '#f0dcae', white: '#e9e6df', grey: '#8f959e', black: '#3a3640', sky: '#dff0f4', sun: '#fdf0c8', blush: '#fbe2e2', mint: '#e2f2dc', dusk: '#dcd8ee' } });
+export const goat = (x, y, s, o) => animal('goat', x, y, s, { k: 'aqua', b: 'cream', ...o }), croc = (x, y, s, o) => animal('croc', x, y, s, o), ele = (x, y, s, o) => animal('elephant', x, y, s, { k: 'purple', ...o });
+export const ground = () => L('black', 6, () => { c.moveTo(40, 752); for (let x = 40; x < 870; x += 60) c.lineTo(x, 748 + rnd() * 9); });
 const stuck = (x, y, s, o, k = 'orange') => { ele(x, y - 60 * s, s, o); at(x, y, s, () => { R(k, -150, -150, 300, 150, 6); P(k, -150, -150, -210, -100, -196, -84, -150, -112); P(k, 150, -150, 210, -100, 196, -84, 150, -112); }); };
-const fuss = (x, y, r, n = 9) => L('red', 9, () => { for (let i = 0; i < n; i++) { const t = i / n * 6.283; c.moveTo(x + Math.cos(t) * r, y + Math.sin(t) * r); c.lineTo(x + Math.cos(t) * (r + 46), y + Math.sin(t) * (r + 46)); } });
+export const fuss = (x, y, r, n = 9) => L('red', 9, () => { for (let i = 0; i < n; i++) { const t = i / n * 6.283; c.moveTo(x + Math.cos(t) * r, y + Math.sin(t) * r); c.lineTo(x + Math.cos(t) * (r + 46), y + Math.sin(t) * (r + 46)); } });
 
 export const scribble = [
   book('cake', 'Goat Wants Your Cake', 'Stories', '#2a2630', () => { bg('sun'); goat(330, 1010, 1.75, { look: [1, 1] }); thing('cake', 720, 1020, .95); bubble('Please?', 690, 460, 480, 560, 74); },

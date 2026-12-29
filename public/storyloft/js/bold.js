@@ -2,12 +2,12 @@
 import { maker, animal, thing, turned, sleeper, bg, land, E, R, P, S, bar, L, T, at, eyes, mouth } from './kit.js';
 import { c } from './art.js';
 
-const book = maker('bold', { line: 10, lineColor: '#17171a', eye: 'dot', blush: 0, colors: { red: '#e4312b', orange: '#f58220', yellow: '#ffcb05', green: '#1f9d55', lime: '#a8d64f', blue: '#1c6fc4', aqua: '#8fd3f0', pink: '#f7a9bd', rose: '#ea6f8d', purple: '#7a4fa3', brown: '#96552c', tan: '#dfa464', cream: '#fff3d6', white: '#ffffff', grey: '#aab3bd', black: '#17171a' } });
+export const book = maker('bold', { line: 10, lineColor: '#17171a', eye: 'dot', blush: 0, colors: { red: '#e4312b', orange: '#f58220', yellow: '#ffcb05', green: '#1f9d55', lime: '#a8d64f', blue: '#1c6fc4', aqua: '#8fd3f0', pink: '#f7a9bd', rose: '#ea6f8d', purple: '#7a4fa3', brown: '#96552c', tan: '#dfa464', cream: '#fff3d6', white: '#ffffff', grey: '#aab3bd', black: '#17171a' } });
 const pip = (x, y, s, o) => animal('penguin', x, y, s, o);
 const boots = (k) => () => { for (const e of [-1, 1]) at(e * 42, 6, .46, () => T.boot(k), e); };
 const outfit = (n) => ({ wear() { if (n > 1) S('blue', -70, -58, 70, -58, 74, -10, 14, -8, 0, -30, -14, -8, -74, -10); if (n > 2) { S('red', -78, -138, 78, -138, 88, -60, 60, -46, -60, -46, -88, -60); R('yellow', -80, -104, 160, 20, 4); } if (n > 3) boots('yellow')(); if (n > 4) { R('green', 14, -160, 32, 86, 8); R('green', -72, -176, 144, 36, 18); } }, front() { if (n > 5) at(0, -276, .92, () => T.hat('purple')); } });
-const girl = (x, y, s, mood, k = 'yellow') => at(x, y, s, () => { for (const e of [-1, 1]) E('brown', e * 128, -20, 46, 46); E('brown', 0, -40, 136, 122); E('tan', 0, 6, 118, 104); S('brown', -118, -10, -110, -110, 0, -136, 110, -110, 118, -10, 60, -62, 0, -44, -60, -62); for (const e of [-1, 1]) E(k, e * 104, -66, 20); eyes(0, 0, 46, 18, mood); mouth(0, 40, 26, mood === 'sleep' ? 'flat' : mood); });
-const spot = (k, y = 740) => E(k, 450, y, 330, 34);
+export const girl = (x, y, s, mood, k = 'yellow') => at(x, y, s, () => { for (const e of [-1, 1]) E('brown', e * 128, -20, 46, 46); E('brown', 0, -40, 136, 122); E('tan', 0, 6, 118, 104); S('brown', -118, -10, -110, -110, 0, -136, 110, -110, 118, -10, 60, -62, 0, -44, -60, -62); for (const e of [-1, 1]) E(k, e * 104, -66, 20); eyes(0, 0, 46, 18, mood); mouth(0, 40, 26, mood === 'sleep' ? 'flat' : mood); });
+export const spot = (k, y = 740) => E(k, 450, y, 330, 34);
 
 export const bold = [
   book('ball', 'My Red Ball', 'Languages', '#17171a', () => { bg('yellow'); land('green', 930); thing('ball', 610, 1000, 1.9); animal('dog', 270, 1010, 1.35, { look: [1, 0] }); },

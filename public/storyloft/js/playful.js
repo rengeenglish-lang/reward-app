@@ -2,18 +2,18 @@
 import { maker, animal, thing, turned, bg, land, E, R, P, S, bar, L, T, at, eyes, mouth, shape, say, rnd } from './kit.js';
 import { c } from './art.js';
 
-const book = maker('playful', { line: 13, lineColor: '#111114', wobble: 5, eye: 'round', blush: 0, colors: { red: '#ff2d3d', orange: '#ff8a00', yellow: '#ffe600', green: '#00b04f', lime: '#a6ee1c', blue: '#0a84ff', aqua: '#25d9e8', pink: '#ff6fb5', rose: '#ff3d8f', purple: '#9b3dff', brown: '#a0561f', tan: '#f4b26a', cream: '#fff2c4', white: '#ffffff', grey: '#b8c0cc', black: '#111114' } });
+export const book = maker('playful', { line: 13, lineColor: '#111114', wobble: 5, eye: 'round', blush: 0, colors: { red: '#ff2d3d', orange: '#ff8a00', yellow: '#ffe600', green: '#00b04f', lime: '#a6ee1c', blue: '#0a84ff', aqua: '#25d9e8', pink: '#ff6fb5', rose: '#ff3d8f', purple: '#9b3dff', brown: '#a0561f', tan: '#f4b26a', cream: '#fff2c4', white: '#ffffff', grey: '#b8c0cc', black: '#111114' } });
 /** A person: square head, wild hair, noodle arms. up: how high each hand is. */
-const kid = (x, y, s, { k = 'orange', hair = 'purple', cut = 'spike', top = 'blue', mood = 'smile', up = [0, 0], hold, look, glasses, flip, turn, inBed } = {}) => at(x, y, s, () => {
+export const kid = (x, y, s, { k = 'orange', hair = 'purple', cut = 'spike', top = 'blue', mood = 'smile', up = [0, 0], hold, look, glasses, flip, turn, inBed } = {}) => at(x, y, s, () => {
   if (!inBed) for (const e of [-1, 1]) { bar(k, 20, e * 30, -90, e * 34, -14); E(top === 'red' ? 'yellow' : 'red', e * 44, -10, 34, 16); }
   if (cut === 'long') R(hair, -106, -350, 212, 250, 60); if (cut === 'bun') { E(hair, 0, -400, 46); R(hair, -98, -370, 196, 120, 50); }
   if (cut === 'spike') { const p = []; for (let i = 0; i <= 14; i++) { const t = 3.1416 + i / 14 * 3.1416, r = i % 2 ? 158 : 100; p.push(Math.cos(t) * r * .9, -270 + Math.sin(t) * r); } shape(hair, p); } if (cut === 'curl') for (let i = 0; i < 8; i++) { const t = 3 + i / 7 * 3.4; E(hair, Math.cos(t) * 92, -280 + Math.sin(t) * 86, 40); }
   P(top, -48, -186, 48, -186, 82, -76, -82, -76); for (const [e, u] of [[-1, up[0]], [1, up[1]]]) { bar(k, 20, e * 52, -164, e * 128, -150 - u * .3, e * (118 + (u > 100 ? 16 : 0)), -112 - u); E(k, e * (118 + (u > 100 ? 16 : 0)), -112 - u, 20); }
   R(k, -88, -350, 176, 164, 56); if (cut === 'tuft') for (const e of [-.5, 0, .5]) bar(hair, 14, 0, -350, e * 70, -400); eyes(0, -282, 36, 19, mood, look); mouth(0, -234, 24, mood === 'sleep' ? 'smile' : mood); if (glasses) for (const e of [-36, 36]) L('red', 9, () => { c.moveTo(e + 32, -282); c.arc(e, -282, 32, 0, 7); }); hold?.();
 }, flip, turn);
-const confetti = (n = 26, h = 760) => { const k = ['red', 'yellow', 'blue', 'lime', 'pink', 'white']; for (let i = 0; i < n; i++) E(k[i % 6], rnd() * 900, rnd() * h, 11 + rnd() * 8, undefined, 0, { bare: 1 }); };
-const hand = (x, y, s, k, turn = 0) => at(x, y, s, () => { [-.5, -.18, .14, .46].forEach((t, i) => bar(k, 36, Math.sin(t) * 60, -70, Math.sin(t) * 170, -[165, 190, 185, 160][i])); bar(k, 38, 60, -30, 132, -84); R(k, -74, -110, 148, 130, 46); }, 1, turn);
-const stripes = (a, b) => { bg(a); for (let i = 0; i < 6; i++) P(b, i * 180 - 200, 1150, i * 180 - 110, 1150, i * 180 + 220, -20, i * 180 + 130, -20); };
+export const confetti = (n = 26, h = 760) => { const k = ['red', 'yellow', 'blue', 'lime', 'pink', 'white']; for (let i = 0; i < n; i++) E(k[i % 6], rnd() * 900, rnd() * h, 11 + rnd() * 8, undefined, 0, { bare: 1 }); };
+export const hand = (x, y, s, k, turn = 0) => at(x, y, s, () => { [-.5, -.18, .14, .46].forEach((t, i) => bar(k, 36, Math.sin(t) * 60, -70, Math.sin(t) * 170, -[165, 190, 185, 160][i])); bar(k, 38, 60, -30, 132, -84); R(k, -74, -110, 148, 130, 46); }, 1, turn);
+export const stripes = (a, b) => { bg(a); for (let i = 0; i < 6; i++) P(b, i * 180 - 200, 1150, i * 180 - 110, 1150, i * 180 + 220, -20, i * 180 + 130, -20); };
 
 export const playful = [
   book('house', 'Who Lives in My House?', 'Stories', '#111114', () => { bg('aqua'); land('lime', 940); thing('house', 450, 1000, 2.2, 'pink', 'red'); kid(150, 1060, .9, { k: 'lime', hair: 'red', up: [0, 160] }); kid(750, 1060, .9, { k: 'purple', hair: 'yellow', cut: 'bun', top: 'orange' }); },

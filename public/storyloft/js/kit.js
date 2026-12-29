@@ -91,7 +91,7 @@ export function animal(name, x, y, s, o = {}) {
     if (a.ears === 'mane') { const p = []; for (let i = 0; i < 30; i++) { const t = i / 30 * 6.283, r = i % 2 ? 136 : 104; p.push(Math.cos(t) * r, y0 + Math.sin(t) * r * .95); } shape('orange', p); }
     if (a.ears === 'frog') two((e) => E(k, e * 44, y0 - 56, 34)); if (a.ears === 'wool') { two((e) => E(k, e * 92, y0 - 10, 34, 15, e * .4)); }
     E(k, 0, y0, 88, 74); if (a.ears === 'wool') for (const e of [-50, -18, 18, 50]) E('white', e, y0 - 64 + Math.abs(e) * .3, 27);
-    if (a.mask) two((e) => E('white', e * 32, y0 + 6, 38, 44, 0, { bare: 1 })); if (a.badge) { S('black', -66, y0 + 20, -58, y0 - 50, -22, y0 - 62, -18, y0 + 30); S('black', 66, y0 + 20, 58, y0 - 50, 22, y0 - 62, 18, y0 + 30); }
+    if (a.mask) two((e) => E('white', e * 32, y0 + 6, 38, 44, 0, { bare: 1 })); if (a.badge) { E('white', 0, y0, 82, 76, 0, { bare: 1 }); two((e) => { c.fillStyle = '#2b2830'; c.beginPath(); c.moveTo(e * 16, y0 - 74); c.lineTo(e * 46, y0 - 64); c.quadraticCurveTo(e * 62, y0 - 6, e * 48, y0 + 40); c.lineTo(e * 22, y0 + 26); c.quadraticCurveTo(e * 14, y0 - 20, e * 16, y0 - 74); c.fill(); }); }
     if (a.stripes) for (const e of [-22, 0, 22]) L(a.stripes, 8, () => { c.moveTo(e, y0 - 66 + Math.abs(e) * .2); c.lineTo(e * .8, y0 - 40); }); if (a.patch) two((e) => E('black', e * 34, y0 - 6, 23, 27, e * .5, { bare: 1 })); if (a.spots) E(a.spots, 46, y0 - 22, 32, 30, 0, { bare: 1 });
     if (a.snout === 'face') { two((e) => E(b, e * 28, y0 - 6, 38, 38, 0, { bare: 1 })); E(b, 0, y0 + 26, 58, 36, 0, { bare: 1 }); }
     if (a.snout === 1) E(b, 0, y0 + 30, 44, 31, 0, { bare: 1 }); if (a.snout === 'pig') { E(name === 'cow' ? 'pink' : 'rose', 0, y0 + 24, 38, 25); two((e) => E('black', e * 13, y0 + 24, 5, 8, 0, { bare: 1 })); }
@@ -138,6 +138,10 @@ export const T = {
   flower(k = 'pink') { bar('green', 12, 0, 0, 0, -120); S('green', 0, -30, 40, -76, 66, -50); at(0, -146, 1.1, () => { petals(k, 19); E('yellow', 0, 0, 17); }); }, house(k = 'cream', roof = 'red', lit = 'yellow') { R(k, -120, -190, 240, 190, 4); P(roof, -150, -184, 0, -310, 150, -184); R('brown', -28, -100, 56, 100, 6); for (const e of [-92, 50]) R(lit, e, -150, 44, 46, 4); },
   rock(k = 'grey') { S(k, -150, 4, -130, -90, -60, -160, 50, -170, 130, -100, 154, 4); }, moon(k = 'yellow') { E(k, 0, 0, 100); }, sun() { const p = []; for (let i = 0; i < 28; i++) { const t = i / 28 * 6.283, r = i % 2 ? 140 : 104; p.push(Math.cos(t) * r, Math.sin(t) * r); } shape('orange', p); E('yellow', 0, 0, 88); }, cloud(k = 'white') { E(k, -70, 10, 62, 44); E(k, 72, 12, 66, 42); E(k, 0, -16, 76, 62); E(k, 0, 14, 84, 38, 0, { bare: 1 }); },
   star(k = 'yellow') { const p = []; for (let i = 0; i < 10; i++) { const t = i * .6283 - 1.571, r = i % 2 ? 44 : 100; p.push(Math.cos(t) * r, Math.sin(t) * r); } shape(k, p); }, heart(k = 'red') { S(k, 0, 90, -96, 10, -100, -60, -50, -92, 0, -46, 50, -92, 100, -60, 96, 10); },
+  crown(k = 'yellow') { P(k, -80, 0, -96, -90, -46, -46, 0, -110, 46, -46, 96, -90, 80, 0); for (const [x, y] of [[-96, -94], [0, -116], [96, -94]]) E('red', x, y, 12); }, key(k = 'yellow') { E(k, -70, -40, 42); E('white', -70, -40, 18); R(k, -32, -52, 140, 24, 4); R(k, 60, -30, 18, 34, 2); R(k, 90, -30, 18, 26, 2); },
+  chest(open) { if (open) { S('yellow', -110, -100, -60, -160, 0, -140, 60, -170, 110, -100); P('brown', -140, -110, -150, -220, 150, -220, 140, -110); R('yellow', -100, -132, 200, 40, 14); } else R('brown', -140, -180, 280, 90, 36); R('brown', -140, -110, 280, 110, 8); R('yellow', -24, -126, 48, 56, 6); }, rocket(k = 'red') { P(k, -56, -60, -110, 0, -50, -20); P(k, 56, -60, 110, 0, 50, -20); S('white', -60, -20, -66, -160, 0, -300, 66, -160, 60, -20); E('aqua', 0, -160, 30); P(k, -44, -226, 0, -302, 44, -226); P('orange', -36, -10, 0, 70, 36, -10); },
+  ladder(h = 400) { for (const e of [-46, 46]) bar('tan', 16, e, 0, e, -h); for (let y = 40; y < h; y += 56) bar('tan', 13, -46, -y, 46, -y); }, map() { P('cream', -150, -200, -50, -180, 50, -200, 150, -180, 150, 0, 50, -20, -50, 0, -150, -20); L('red', 9, () => { c.setLineDash([18, 20]); c.moveTo(-120, -60); c.quadraticCurveTo(-40, -170, 20, -90); c.lineTo(80, -120); c.setLineDash([]); c.moveTo(84, -140); c.lineTo(124, -100); c.moveTo(124, -140); c.lineTo(84, -100); }); },
+  pizza(n = 3) { E('tan', 0, -110, 170, 110); if (n > 0) E('red', 0, -112, 148, 92); if (n > 1) E('yellow', 0, -114, 136, 82); if (n > 2) for (const [x, y] of [[-70, -140], [10, -160], [80, -130], [-30, -90], [50, -80]]) E('red', x, y, 21, 15); if (n > 3) for (const [x, y] of [[-100, -106], [-20, -124], [40, -122], [100, -96], [0, -56]]) S('green', x - 16, y, x, y - 12, x + 16, y, x, y + 10); }, glass() { bar('brown', 24, 50, -50, 120, 20); E('brown', 0, -100, 80); E('aqua', 0, -100, 62); },
   /** A bed from the front; what sleeps in it is drawn between pillow and blanket. */
   bed(k = 'blue', who) { R('brown', -190, -330, 380, 240, 40); R('white', -120, -270, 240, 110, 44); who?.(); R(k, -176, -150, 352, 140, 26); R('white', -176, -164, 352, 40, 18); for (const e of [-196, 164]) R('brown', e, -190, 32, 194, 12); },
 };
@@ -145,7 +149,9 @@ export const thing = (name, x, y, s = 1, ...o) => at(x, y, s, () => T[name](...o
 export const sleeper = (name, x, y, s, k, o = {}) => thing('bed', x, y, s, k, () => animal(name, 0, -6, .92, { mood: 'sleep', headOnly: 1, ...o }));
 
 /** pages: cover drawing, then [text, drawing] for each page, then [last words, drawing] for the back. */
-export const maker = (style, p) => (id, title, category, inkColor, cover, ...pages) => ({
-  id: `${style}-${id}`, title, author: 'Storyloft', category, lang: 'en-GB', age: '3–5', level: 'Pre-A1', kind: 'Fiction', format: 'Picture book', big: true, ink: inkColor,
+export const maker = (style, p, meta) => { const make = (id, title, category, inkColor, cover, ...pages) => ({
+  id: `${style}-${id}`, title, author: 'Storyloft', category, lang: 'en-GB', age: '3–5', level: 'Pre-A1', kind: 'Fiction', format: 'Picture book', big: true, ...meta, ink: inkColor,
   pages: [[title, cover], ...pages].map(([t, draw], i) => ({ ...(i === 0 ? { cover: 1, title: t } : i === pages.length ? { cover: 1, back: 1, title: t } : { text: t }), draw() { pen = p; zoom = 1; seed = 11 + i * 977 + id.length * 131; draw(); } })),
-});
+}); if (!meta) make.older = maker(`${style}7`, p, { age: '5–7', level: 'A1', big: 'mid' }); return make; };
+/** Marks a book as true rather than made up. */
+export const fact = (b) => ({ ...b, kind: 'Non-fiction' });

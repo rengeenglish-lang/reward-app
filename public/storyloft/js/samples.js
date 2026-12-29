@@ -3,6 +3,13 @@ import { FONT, boat, c, cat, cloud, dot, drop, fill, fish, grad, hill, house, la
 import { young } from './young.js';
 import { collage } from './collage.js';
 import { bold } from './bold.js';
+import { bold7 } from './bold7.js';
+import { playful7 } from './playful7.js';
+import { peek7 } from './peek7.js';
+import { scribble7 } from './scribble7.js';
+import { quiet7 } from './quiet7.js';
+import { cosy7 } from './cosy7.js';
+import { collage7 } from './collage7.js';
 import { playful } from './playful.js';
 import { peek } from './peek.js';
 import { scribble } from './scribble.js';
@@ -10,6 +17,13 @@ import { quiet } from './quiet.js';
 import { cosy } from './cosy.js';
 
 export const samples = [
+  ...bold7,
+  ...playful7,
+  ...peek7,
+  ...scribble7,
+  ...quiet7,
+  ...cosy7,
+  ...collage7,
   ...bold,
   ...playful,
   ...peek,
