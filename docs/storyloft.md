@@ -11,7 +11,9 @@ It lives in `public/storyloft` and is served with the classroom app at `/storylo
 | `js/reader.js` | The reading screen: zoom, bookmarks, all pages, Read to me. |
 | `js/main.js` | The bookshelf, adding and editing books. |
 | `js/store.js` | Saves books in the browser (IndexedDB). |
-| `js/samples.js`, `js/young.js`, `js/collage.js` | Thirteen original picture books. `young.js` and `collage.js` have five each for ages 3 to 5; those in `collage.js` are pictures cut from painted paper. |
+| `js/samples.js` | The list of built-in books: 43 original picture books, 40 of them for ages 3 to 5. |
+| `js/young.js`, `js/collage.js`, `js/bold.js`, `js/playful.js`, `js/peek.js`, `js/scribble.js`, `js/quiet.js`, `js/cosy.js` | Five books each for ages 3 to 5, one art style to a file. |
+| `js/kit.js` | Animals and things for the last six of those, drawn with a different pen for each style. |
 | `js/art.js` | The drawing kit that their pages are made from. |
 | `vendor/` | pdf.js 6.4.299 (Apache 2.0) with its fonts, character maps and image decoders. |
 

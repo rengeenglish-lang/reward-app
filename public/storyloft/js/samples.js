@@ -2,8 +2,20 @@
 import { FONT, boat, c, cat, cloud, dot, drop, fill, fish, grad, hill, house, label, lighthouse, line, moon, oval, owl, peak, pine, poly, put, rain, rand, rock, sea, sky, star, stars, sun, tree, NIGHT, DUSK, DAY } from './art.js';
 import { young } from './young.js';
 import { collage } from './collage.js';
+import { bold } from './bold.js';
+import { playful } from './playful.js';
+import { peek } from './peek.js';
+import { scribble } from './scribble.js';
+import { quiet } from './quiet.js';
+import { cosy } from './cosy.js';
 
 export const samples = [
+  ...bold,
+  ...playful,
+  ...peek,
+  ...scribble,
+  ...quiet,
+  ...cosy,
   ...collage,
   ...young,
   { id: 'sample-lighthouse', title: 'The Lighthouse Cat', author: 'Storyloft', category: 'Stories', lang: 'en-GB', age: '6–8', level: 'A1', kind: 'Fiction', format: 'Picture book', ink: '#1d2c56', pages: [
