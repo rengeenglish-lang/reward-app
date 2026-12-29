@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Storyloft library</title>
+<meta name="claude:search" content="A children's digital library and flipbook reader. Add PDF books, see them as covers on a shelf, and read them as real books with curling pages you turn by hand. Bright yellow and teal, with three illustrated sample books. Similar to a kids' reading app or e-reader.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffc933">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ffc933'/%3E%3Cpath d='M16 10c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V9c-3-1-6-1-9 1z' fill='%23123b45'/%3E%3Cpath d='M16 10v14' stroke='%23ffc933' stroke-width='1.6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400..800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M16.5 16.5 21 21"/></symbol>
+<symbol id="i-dots" viewBox="0 0 24 24"><path d="M12 5v.01M12 12v.01M12 19v.01" stroke-width="3.6"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="i-mark" viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4.5L6 20z"/></symbol>
+<symbol id="i-voice" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></symbol>
+<symbol id="i-aa" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5"/></symbol>
+<symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><path d="M4 4h6v7H4zM14 4h6v7h-6zM4 15h6v5H4zM14 15h6v5h-6z"/></symbol>
+<symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+</defs></svg>
+
+<div id="library">
+  <header class="band">
+    <a class="logo" href="#"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 8c-4-3-8-3-13-1v18c5-2 9-2 13 1 4-3 8-3 13-1V7c-5-2-9-2-13 1z" fill="currentColor"/><path d="M16 8v18" stroke="var(--sun)" stroke-width="2"/></svg>Storyloft</a>
+    <label class="search"><svg aria-hidden="true"><use href="#i-search"/></svg><input id="search" type="search" placeholder="Find a book" aria-label="Find a book" autocomplete="off"></label>
+    <button type="button" class="main" data-add><svg aria-hidden="true"><use href="#i-plus"/></svg><span>Add a book</span></button>
+  </header>
+  <main>
+    <section class="hero band">
+      <div>
+        <h1>Turn any PDF into a real book</h1>
+        <p>Add a PDF and it opens as a book, with pages that bend and turn under your finger. Try it on this one.</p>
+        <button type="button" class="main" data-add><svg aria-hidden="true"><use href="#i-plus"/></svg><span>Add a book</span></button>
+        <small>Or drop PDF files anywhere on this page.</small>
+      </div>
+      <div id="hero-stage"></div>
+    </section>
+    <section class="band going" id="going" hidden><h2>Keep reading</h2><ul class="books row" id="going-list"></ul></section>
+    <section class="band">
+      <h2>Bookshelf</h2>
+      <div id="chips" role="group" aria-label="Shelves"></div>
+      <ul class="books" id="shelf"></ul>
+      <p id="empty" hidden></p>
+    </section>
+  </main>
+  <footer class="band"><p><b>Your books stay on this device.</b> They are saved in this browser and are never sent anywhere, so they do not appear on other phones or computers. Only add books that you are allowed to use.</p></footer>
+</div>
+<input id="file" type="file" accept="application/pdf,.pdf" multiple hidden aria-label="Choose PDF files">
+<ul id="jobs" role="status"></ul>
+<p id="notice" role="status" hidden></p>
+<div id="drop" aria-hidden="true"><p>Drop your books here</p></div>
+
+<section id="reader" aria-label="Book reader" hidden>
+  <div class="bar top">
+    <button type="button" id="r-back" aria-label="Back to the bookshelf"><svg aria-hidden="true"><use href="#i-left"/></svg></button>
+    <h2 id="r-title"></h2>
+    <button type="button" id="r-read" aria-pressed="false" aria-label="Read to me" title="Read to me"><svg aria-hidden="true"><use href="#i-voice"/></svg></button>
+    <button type="button" id="r-mark" aria-pressed="false" aria-label="Bookmark this page" title="Bookmark"><svg aria-hidden="true"><use href="#i-mark"/></svg></button>
+    <button type="button" id="r-more" aria-controls="r-menu" aria-expanded="false" aria-label="Reading settings" title="Reading settings"><svg aria-hidden="true"><use href="#i-aa"/></svg></button>
+    <button type="button" id="r-full" aria-label="Full screen" title="Full screen"><svg aria-hidden="true"><use href="#i-full"/></svg></button>
+  </div>
+  <div id="r-stage">
+    <button type="button" id="r-prev" aria-label="Previous page"><svg aria-hidden="true"><use href="#i-left"/></svg></button>
+    <button type="button" id="r-next" aria-label="Next page"><svg aria-hidden="true"><use href="#i-right"/></svg></button>
+    <p id="r-wait" role="status">Opening your book</p>
+    <div id="r-error" role="alert" hidden><p id="r-error-text"></p><button type="button" class="main" id="r-error-back">Back to the bookshelf</button></div>
+    <div id="r-end" role="dialog" aria-label="The end" hidden><h3>You finished the book!</h3><button type="button" class="main" id="r-again">Read it again</button><button type="button" class="plain" id="r-shelf">Choose another</button></div>
+    <p id="r-say" role="status" hidden></p>
+    <div id="r-text" class="unseen" aria-live="polite"></div>
+  </div>
+  <div class="bar bottom">
+    <button type="button" id="r-grid-open" aria-controls="r-pages" aria-expanded="false" aria-label="See all pages" title="All pages"><svg aria-hidden="true"><use href="#i-grid"/></svg></button>
+    <input type="range" id="r-slider" min="1" max="1" value="1" aria-label="Go to page"><output id="r-label"></output>
+    <span class="zoom"><button type="button" id="r-out" aria-label="Zoom out"><svg aria-hidden="true"><use href="#i-minus"/></svg></button><span id="r-zoom">100%</span><button type="button" id="r-in" aria-label="Zoom in"><svg aria-hidden="true"><use href="#i-plus"/></svg></button></span>
+  </div>
+  <form id="r-menu" hidden>
+    <fieldset><legend>Paper</legend><label><input type="radio" name="paper" value="day" id="p-day"><span>White</span></label><label><input type="radio" name="paper" value="warm" id="p-warm"><span>Cream</span></label><label><input type="radio" name="paper" value="night" id="p-night"><span>Night</span></label></fieldset>
+    <fieldset><legend>Pages</legend><label><input type="radio" name="layout" value="auto" id="y-auto"><span>Auto</span></label><label><input type="radio" name="layout" value="single" id="y-one"><span>One</span></label><label><input type="radio" name="layout" value="double" id="y-two"><span>Two</span></label></fieldset>
+    <label class="tick"><input type="checkbox" id="r-sound"> Page-turn sound</label>
+  </form>
+  <div id="r-pages" hidden><div class="bar"><h3>All pages</h3><button type="button" id="r-pages-close" aria-label="Close all pages"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div><div id="r-grid"></div></div>
+</section>
+
+<dialog id="edit" aria-labelledby="e-head"><form method="dialog" id="e-form">
+  <h2 id="e-head">Edit book</h2>
+  <label>Title<input id="e-title" required maxlength="160"></label>
+  <label>Author<input id="e-author" maxlength="160"></label>
+  <label>Shelf<select id="e-category"></select></label>
+  <label>Language for Read to me<select id="e-lang"><option value="en-GB">English (UK)</option><option value="en-US">English (US)</option><option value="tr-TR">Türkçe</option><option value="fr-FR">Français</option><option value="de-DE">Deutsch</option><option value="es-ES">Español</option><option value="ar-SA">العربية</option></select></label>
+  <label class="tick"><input type="checkbox" id="e-fav"> Favourite</label>
+  <div class="act"><button type="button" class="plain warn" id="e-remove">Remove book</button><button type="button" class="plain" data-close>Cancel</button><button class="main">Save</button></div>
+</form></dialog>
+<dialog id="lock" aria-labelledby="l-head"><form method="dialog">
+  <h2 id="l-head">This book is locked</h2><p id="l-name"></p>
+  <label>Password<input id="l-word" type="password" autocomplete="off" required></label><p id="l-wrong" class="warn" hidden>That password did not work. Try again.</p>
+  <p><small>It is saved with the book on this device, so you only type it once.</small></p>
+  <div class="act"><button type="button" class="plain" data-close>Cancel</button><button class="main" value="ok">Open</button></div>
+</form></dialog>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

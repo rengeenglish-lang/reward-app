@@ -1,0 +1,141 @@
+import { allBooks, addBook, saveBook, removeBook, settings, lasting } from './store.js';
+import { openPdf, openSample, BookError } from './source.js';
+import { samples } from './samples.js';
+import { Flipper } from './flip.js';
+import { openReader, closeReader, current } from './reader.js';
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
+const CATEGORIES = ['Stories', 'Science', 'Numbers', 'Languages', 'History', 'Animals', 'Comics', 'Other'];
+const icon = (name) => `<svg aria-hidden="true"><use href="#i-${name}"/></svg>`;
+let books = [], shelf = 'All', hero;
+const covers = new Map();
+
+async function start() {
+  $('e-category').innerHTML = CATEGORIES.map((x) => `<option>${x}</option>`).join('');
+  let saved = [];
+  try { saved = await allBooks(); } catch (error) { console.error(error); notice('Your saved books could not be read. Reload the page to try again.', true); }
+  const byId = new Map(saved.map((b) => [b.id, b]));
+  books = [...saved.filter((b) => !b.sample), ...samples.map(({ id, title, author, category, lang, pages }, i) => ({ id, sample: true, title, author, category, lang, pages: pages.length, added: -i, ...byId.get(id) }))];
+  draw(); heroBook(); if (!lasting) notice('This browser is blocking storage, so books you add will be gone when you close the page.', true);
+  await Promise.all(samples.map(async ({ id }) => { const s = openSample(id), c = await s.render(1, 400, 498); covers.set(id, c.toDataURL('image/jpeg', 0.88)); }));
+  draw(); route();
+}
+
+// ---- shelves ----
+function cover(b) {
+  if (!covers.has(b.id) && b.cover) covers.set(b.id, URL.createObjectURL(b.cover));
+  return covers.get(b.id) || '';
+}
+const reading = (b) => b.opened && !b.finished && b.page > 1;
+function card(b) {
+  const src = cover(b), done = Math.round((b.page || 1) / b.pages * 100);
+  return `<li><a class="book" href="#read-${esc(b.id)}" aria-label="Read ${esc(b.title)}"><span class="cover">${src ? `<img src="${esc(src)}" alt="" draggable="false">` : ''}</span></a>
+    <div class="under"><div><h3>${esc(b.title)}</h3><p>${esc(b.author || `${b.pages} pages`)}</p></div><button type="button" class="dots" data-edit="${esc(b.id)}" aria-label="Edit ${esc(b.title)}">${icon('dots')}</button></div>
+    ${b.finished ? `<p class="state">${icon('check')} Finished</p>` : reading(b) ? `<p class="state"><i><i style="width:${done}%"></i></i> Page ${b.page} of ${b.pages}</p>` : ''}</li>`;
+}
+function draw() {
+  const q = $('search').value.trim().toLocaleLowerCase(), mine = books.filter((b) => !b.hidden);
+  const have = CATEGORIES.filter((x) => mine.some((b) => b.category === x));
+  if (mine.some((b) => b.fav)) have.unshift('Favourites');
+  if (shelf !== 'All' && !have.includes(shelf)) shelf = 'All';
+  $('chips').innerHTML = ['All', ...have].map((x) => `<button type="button" data-shelf="${x}" aria-pressed="${x === shelf}">${x === 'All' ? 'All books' : x}</button>`).join('');
+  const list = mine.filter((b) => (shelf === 'All' || (shelf === 'Favourites' ? b.fav : b.category === shelf)) && (!q || `${b.title} ${b.author}`.toLocaleLowerCase().includes(q))).sort((a, b) => b.added - a.added);
+  const going = q || shelf !== 'All' ? [] : mine.filter(reading).sort((a, b) => b.opened - a.opened).slice(0, 6);
+  $('going').hidden = !going.length; $('going-list').innerHTML = going.map(card).join('');
+  $('shelf').innerHTML = list.map(card).join('');
+  $('empty').hidden = !!list.length; $('empty').textContent = q ? `No book matches “${$('search').value.trim()}”.` : 'This shelf is empty. Add a PDF to fill it.';
+}
+async function change(b, changes) {
+  Object.assign(b, changes);
+  try { await saveBook(b); } catch (error) { console.error(error); }
+}
+
+// ---- the book in the hero is a real one: turn it ----
+function heroBook() {
+  if (hero || current()) return;
+  const canvas = Object.assign(document.createElement('canvas'), { id: 'hero-book' });
+  canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', 'An open picture book. Drag a page to turn it.');
+  $('hero-stage').prepend(canvas);
+  hero = new Flipper(canvas, openSample('sample-lighthouse'), { inset: innerWidth < 640 ? { x: 18, top: 30, bottom: 36 } : { x: 40, top: 40, bottom: 48 }, layout: 'double', wheel: false });
+  hero.goTo(2, false);
+}
+function dropHero() { hero?.destroy(); hero = null; $('hero-book')?.remove(); }
+
+// ---- adding books ----
+let line = Promise.resolve();
+function add(files) {
+  const list = [...files]; if (!list.length) return;
+  for (const file of list) {
+    const row = document.createElement('li'); row.innerHTML = `<b></b><span>Waiting</span>`; row.firstChild.textContent = file.name; $('jobs').append(row);
+    const tell = (text, kind) => { row.lastChild.textContent = text; row.className = kind || ''; if (kind) setTimeout(() => row.remove(), kind === 'bad' ? 12000 : 3500); };
+    line = line.then(() => addOne(file, tell)).catch((error) => {
+      if (!(error instanceof BookError)) console.error(error);
+      tell(error instanceof BookError ? error.message : error?.name === 'QuotaExceededError' ? 'There is no room left on this device. Remove a book and try again.' : 'This book could not be added. Try again.', 'bad');
+    });
+  }
+}
+async function addOne(file, tell) {
+  tell('Opening');
+  const twin = books.find((b) => b.file === file.name && b.size === file.size);
+  if (twin) throw new BookError(`“${twin.title}” is already on your shelf.`);
+  const source = await openPdf(file, { askPassword: (wrong) => askPassword(file.name, wrong) });
+  try {
+    tell('Making the cover');
+    const size = (await source.doc.getPage(1)).getViewport({ scale: 1 }), w = 420, h = Math.round(w * Math.min(2, Math.max(0.5, size.height / size.width)));
+    const pic = await source.render(1, w, h), blob = await new Promise((r) => pic.toBlob(r, 'image/jpeg', 0.86));
+    const info = await source.info(), name = file.name.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
+    const usable = info.title && !/^(untitled|microsoft|slide|document\d*$|.*\.(docx?|pptx?|pdf|indd|qxd)$)/i.test(info.title);
+    const book = { id: `b${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`, title: usable ? info.title : name || 'Untitled book', author: info.author, category: 'Stories', lang: 'en-GB', pages: source.count, added: Date.now(), file: file.name, size: file.size, cover: blob, page: 1, ...(source.password ? { password: source.password } : {}) };
+    tell('Putting it on the shelf');
+    await addBook(book, file);
+    books.unshift(book); shelf = 'All'; $('search').value = ''; draw(); tell('On your shelf', 'good');
+  } finally { source.close(); }
+}
+function askPassword(name, wrong) {
+  return new Promise((resolve) => {
+    const d = $('lock'), box = $('l-word'); $('l-name').textContent = name; $('l-wrong').hidden = !wrong; box.value = '';
+    d.returnValue = ''; d.showModal(); d.addEventListener('close', () => { const v = box.value; box.value = ''; resolve(d.returnValue === 'ok' ? v : null); }, { once: true });
+  });
+}
+let noticeTimer;
+function notice(text, stay) { $('notice').textContent = text; $('notice').hidden = false; clearTimeout(noticeTimer); if (!stay) noticeTimer = setTimeout(() => { $('notice').hidden = true; }, 5000); }
+
+// ---- changing a book ----
+let editing;
+function edit(id) {
+  const b = editing = books.find((x) => x.id === id); if (!b) return;
+  for (const k of ['title', 'author', 'category', 'lang']) $(`e-${k}`).value = b[k] || '';
+  $('e-fav').checked = !!b.fav; armed(false); $('edit').returnValue = ''; $('edit').showModal();
+}
+const armed = (on) => { $('e-remove').dataset.sure = on ? '1' : ''; $('e-remove').textContent = on ? 'Yes, remove it' : 'Remove book'; };
+$('e-form').addEventListener('submit', () => { if (!editing) return; change(editing, { title: $('e-title').value.trim() || editing.title, author: $('e-author').value.trim(), category: $('e-category').value, lang: $('e-lang').value, fav: $('e-fav').checked }).then(draw); draw(); });
+$('e-remove').addEventListener('click', async () => {
+  if (!$('e-remove').dataset.sure) return armed(true);
+  const b = editing; $('edit').close();
+  try {
+    if (b.sample) await change(b, { hidden: true }); else { await removeBook(b.id); books = books.filter((x) => x !== b); URL.revokeObjectURL(covers.get(b.id)); covers.delete(b.id); }
+    draw(); notice(`“${b.title}” was removed.`);
+  } catch (error) { console.error(error); notice('The book could not be removed. Try again.'); }
+});
+for (const b of document.querySelectorAll('dialog [data-close]')) b.addEventListener('click', () => b.closest('dialog').close());
+
+// ---- wiring ----
+function route() {
+  const id = location.hash.startsWith('#read-') ? location.hash.slice(6) : '', b = books.find((x) => x.id === id);
+  if (b) { if (current()?.book === b) return; dropHero(); $('library').inert = true; openReader(b, { save: (changes) => change(b, changes), askPassword: (wrong) => askPassword(b.title, wrong) }); }
+  else { const was = current()?.book.id; closeReader(); $('library').inert = false; draw(); heroBook(); if (was) document.querySelector(`#shelf a[href="#read-${was}"]`)?.focus(); }
+}
+addEventListener('hashchange', route);
+$('search').addEventListener('input', draw);
+$('chips').addEventListener('click', (e) => { const x = e.target.closest('[data-shelf]')?.dataset.shelf; if (x) { shelf = x; draw(); document.querySelector(`[data-shelf="${x}"]`)?.focus(); } });
+document.addEventListener('click', (e) => { const id = e.target.closest('[data-edit]')?.dataset.edit; if (id) edit(id); });
+for (const b of document.querySelectorAll('[data-add]')) b.addEventListener('click', () => $('file').click());
+$('file').addEventListener('change', () => { add($('file').files); $('file').value = ''; });
+let over = 0;
+const hasFiles = (e) => e.dataTransfer?.types?.includes('Files') && !current();
+addEventListener('dragenter', (e) => { if (hasFiles(e)) { over++; document.body.classList.add('dropping'); } });
+addEventListener('dragleave', (e) => { if (hasFiles(e) && --over <= 0) { over = 0; document.body.classList.remove('dropping'); } });
+addEventListener('dragover', (e) => { if (e.dataTransfer?.types?.includes('Files')) e.preventDefault(); });
+addEventListener('drop', (e) => { if (!e.dataTransfer?.types?.includes('Files')) return; e.preventDefault(); over = 0; document.body.classList.remove('dropping'); if (!current()) add(e.dataTransfer.files); });
+start();
