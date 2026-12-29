@@ -47,6 +47,8 @@
     <section class="band going" id="going" hidden><h2>Keep reading</h2><ul class="books row" id="going-list"></ul></section>
     <section class="band">
       <h2>Bookshelf</h2>
+      <div id="filters" role="group" aria-label="Filter books"></div>
+      <fieldset id="f-panel" hidden></fieldset>
       <div id="chips" role="group" aria-label="Shelves"></div>
       <ul class="books" id="shelf"></ul>
       <p id="empty" hidden></p>
@@ -73,7 +75,7 @@
     <button type="button" id="r-next" aria-label="Next page"><svg aria-hidden="true"><use href="#i-right"/></svg></button>
     <p id="r-wait" role="status">Opening your book</p>
     <div id="r-error" role="alert" hidden><p id="r-error-text"></p><button type="button" class="main" id="r-error-back">Back to the bookshelf</button></div>
-    <div id="r-end" role="dialog" aria-label="The end" hidden><h3>You finished the book!</h3><button type="button" class="main" id="r-again">Read it again</button><button type="button" class="plain" id="r-shelf">Choose another</button></div>
+    <div id="r-end" role="dialog" aria-label="The end" hidden><h3>You finished the book!</h3><a class="main" id="r-quiz" target="_blank" rel="noopener" hidden>Take the quiz</a><button type="button" class="main" id="r-again">Read it again</button><button type="button" class="plain" id="r-shelf">Choose another</button></div>
     <p id="r-say" role="status" hidden></p>
     <div id="r-text" class="unseen" aria-live="polite"></div>
   </div>
@@ -92,10 +94,18 @@
 
 <dialog id="edit" aria-labelledby="e-head"><form method="dialog" id="e-form">
   <h2 id="e-head">Edit book</h2>
+  <p id="e-hint" hidden>Add a few details so it can be found with the filters.</p>
   <label>Title<input id="e-title" required maxlength="160"></label>
   <label>Author<input id="e-author" maxlength="160"></label>
+  <div class="pair">
   <label>Shelf<select id="e-category"></select></label>
-  <label>Language for Read to me<select id="e-lang"><option value="en-GB">English (UK)</option><option value="en-US">English (US)</option><option value="tr-TR">Türkçe</option><option value="fr-FR">Français</option><option value="de-DE">Deutsch</option><option value="es-ES">Español</option><option value="ar-SA">العربية</option></select></label>
+  <label>Age<select id="e-age"></select></label>
+  <label>Reading level<select id="e-level"></select></label>
+  <label>Fiction/Non-fiction<select id="e-kind"></select></label>
+  <label>Format<select id="e-format"></select></label>
+  <label>Language<select id="e-lang"><option value="en-GB">English (UK)</option><option value="en-US">English (US)</option><option value="tr-TR">Türkçe</option><option value="fr-FR">Français</option><option value="de-DE">Deutsch</option><option value="es-ES">Español</option><option value="ar-SA">العربية</option></select></label>
+  </div>
+  <label>Quiz link<input id="e-quiz" type="url" pattern="https?://.+" title="A web address that starts with https://" placeholder="https://" maxlength="600"></label>
   <label class="tick"><input type="checkbox" id="e-fav"> Favourite</label>
   <div class="act"><button type="button" class="plain warn" id="e-remove">Remove book</button><button type="button" class="plain" data-close>Cancel</button><button class="main">Save</button></div>
 </form></dialog>

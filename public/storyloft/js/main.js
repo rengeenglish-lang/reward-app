@@ -7,16 +7,32 @@ import { openReader, closeReader, current } from './reader.js';
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
 const CATEGORIES = ['Stories', 'Science', 'Numbers', 'Languages', 'History', 'Animals', 'Comics', 'Other'];
+const LANGUAGES = { en: 'English', tr: 'Türkçe', fr: 'Français', de: 'Deutsch', es: 'Español', ar: 'العربية' };
+// Each filter: its button, the choices, and how to read a book's own value. The first four are also fields in the Edit window.
+const FILTERS = [
+  { id: 'age', name: 'Age', options: ['3–5', '6–8', '9–12', '13+'] },
+  { id: 'level', name: 'Reading Level', options: ['Pre-A1', 'A1', 'A2', 'B1', 'B2+'] },
+  { id: 'kind', name: 'Fiction/Non-Fiction', options: ['Fiction', 'Non-fiction'] },
+  { id: 'format', name: 'Format', options: ['Picture book', 'Chapter book', 'Comic', 'Textbook', 'Worksheet'] },
+  { id: 'lang', name: 'Language', options: Object.values(LANGUAGES), of: (b) => LANGUAGES[(b.lang || '').slice(0, 2)] },
+  { id: 'quiz', name: 'Quiz', options: ['Has a quiz', 'No quiz'], of: (b) => (b.quiz ? 'Has a quiz' : 'No quiz') },
+];
+const FIELDS = ['age', 'level', 'kind', 'format'];
+const picked = Object.fromEntries(FILTERS.map((f) => [f.id, new Set()]));
+const valueOf = (f, b) => (f.of ? f.of(b) : b[f.id]);
+const passes = (b, except) => FILTERS.every((f) => f.id === except || !picked[f.id].size || picked[f.id].has(valueOf(f, b)));
+let openFilter = '';
 const icon = (name) => `<svg aria-hidden="true"><use href="#i-${name}"/></svg>`;
 let books = [], shelf = 'All', hero;
 const covers = new Map();
 
 async function start() {
   $('e-category').innerHTML = CATEGORIES.map((x) => `<option>${x}</option>`).join('');
+  for (const f of FILTERS) if (FIELDS.includes(f.id)) $(`e-${f.id}`).innerHTML = `<option value="">Not set</option>${f.options.map((x) => `<option>${x}</option>`).join('')}`;
   let saved = [];
   try { saved = await allBooks(); } catch (error) { console.error(error); notice('Your saved books could not be read. Reload the page to try again.', true); }
   const byId = new Map(saved.map((b) => [b.id, b]));
-  books = [...saved.filter((b) => !b.sample), ...samples.map(({ id, title, author, category, lang, pages }, i) => ({ id, sample: true, title, author, category, lang, pages: pages.length, added: -i, ...byId.get(id) }))];
+  books = [...saved.filter((b) => !b.sample), ...samples.map(({ id, title, author, category, lang, age, level, kind, format, pages }, i) => ({ id, sample: true, title, author, category, lang, age, level, kind, format, pages: pages.length, added: -i, ...byId.get(id) }))];
   draw(); heroBook(); if (!lasting) notice('This browser is blocking storage, so books you add will be gone when you close the page.', true);
   await Promise.all(samples.map(async ({ id }) => { const s = openSample(id), c = await s.render(1, 400, 498); covers.set(id, c.toDataURL('image/jpeg', 0.88)); }));
   draw(); route();
@@ -40,11 +56,25 @@ function draw() {
   if (mine.some((b) => b.fav)) have.unshift('Favourites');
   if (shelf !== 'All' && !have.includes(shelf)) shelf = 'All';
   $('chips').innerHTML = ['All', ...have].map((x) => `<button type="button" data-shelf="${x}" aria-pressed="${x === shelf}">${x === 'All' ? 'All books' : x}</button>`).join('');
-  const list = mine.filter((b) => (shelf === 'All' || (shelf === 'Favourites' ? b.fav : b.category === shelf)) && (!q || `${b.title} ${b.author}`.toLocaleLowerCase().includes(q))).sort((a, b) => b.added - a.added);
-  const going = q || shelf !== 'All' ? [] : mine.filter(reading).sort((a, b) => b.opened - a.opened).slice(0, 6);
+  drawFilters(mine); const filtering = FILTERS.some((f) => picked[f.id].size);
+  const list = mine.filter((b) => passes(b) && (shelf === 'All' || (shelf === 'Favourites' ? b.fav : b.category === shelf)) && (!q || `${b.title} ${b.author}`.toLocaleLowerCase().includes(q))).sort((a, b) => b.added - a.added);
+  const going = q || filtering || shelf !== 'All' ? [] : mine.filter(reading).sort((a, b) => b.opened - a.opened).slice(0, 6);
   $('going').hidden = !going.length; $('going-list').innerHTML = going.map(card).join('');
   $('shelf').innerHTML = list.map(card).join('');
-  $('empty').hidden = !!list.length; $('empty').textContent = q ? `No book matches “${$('search').value.trim()}”.` : 'This shelf is empty. Add a PDF to fill it.';
+  $('empty').hidden = !!list.length; $('empty').textContent = filtering ? 'No book matches these filters. A book only shows here once its details are filled in: use the three dots under a book.' : q ? `No book matches “${$('search').value.trim()}”.` : 'This shelf is empty. Add a PDF to fill it.';
+}
+function drawFilters(mine) {
+  const any = FILTERS.some((f) => picked[f.id].size);
+  for (const f of FILTERS) {
+    const b = $(`f-${f.id}`), n = picked[f.id].size, open = openFilter === f.id;
+    b.textContent = n ? `${f.name} (${n})` : f.name; b.classList.toggle('on', !!n); b.setAttribute('aria-expanded', open);
+  }
+  $('f-clear').hidden = !any; $('f-panel').hidden = !openFilter;
+  const f = FILTERS.find((x) => x.id === openFilter); if (!f) return;
+  // Counts follow the other filters, so a choice that would find nothing says 0 before it is pressed.
+  const near = mine.filter((b) => passes(b, f.id)), count = (x) => near.filter((b) => valueOf(f, b) === x).length;
+  if ($('f-panel').dataset.of !== f.id) { $('f-panel').dataset.of = f.id; $('f-panel').innerHTML = `<legend>${f.name}</legend>${f.options.map((x, i) => `<label><input type="checkbox" id="o-${f.id}-${i}" value="${x}"><span>${x} <small></small></span></label>`).join('')}`; }
+  for (const i of $('f-panel').querySelectorAll('input')) { i.checked = picked[f.id].has(i.value); i.nextElementSibling.lastElementChild.textContent = count(i.value); }
 }
 async function change(b, changes) {
   Object.assign(b, changes);
@@ -69,13 +99,13 @@ function add(files) {
   for (const file of list) {
     const row = document.createElement('li'); row.innerHTML = `<b></b><span>Waiting</span>`; row.firstChild.textContent = file.name; $('jobs').append(row);
     const tell = (text, kind) => { row.lastChild.textContent = text; row.className = kind || ''; if (kind) setTimeout(() => row.remove(), kind === 'bad' ? 12000 : 3500); };
-    line = line.then(() => addOne(file, tell)).catch((error) => {
+    line = line.then(() => addOne(file, tell, list.length === 1)).catch((error) => {
       if (!(error instanceof BookError)) console.error(error);
       tell(error instanceof BookError ? error.message : error?.name === 'QuotaExceededError' ? 'There is no room left on this device. Remove a book and try again.' : 'This book could not be added. Try again.', 'bad');
     });
   }
 }
-async function addOne(file, tell) {
+async function addOne(file, tell, alone) {
   tell('Opening');
   const twin = books.find((b) => b.file === file.name && b.size === file.size);
   if (twin) throw new BookError(`“${twin.title}” is already on your shelf.`);
@@ -89,7 +119,8 @@ async function addOne(file, tell) {
     const book = { id: `b${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`, title: usable ? info.title : name || 'Untitled book', author: info.author, category: 'Stories', lang: 'en-GB', pages: source.count, added: Date.now(), file: file.name, size: file.size, cover: blob, page: 1, ...(source.password ? { password: source.password } : {}) };
     tell('Putting it on the shelf');
     await addBook(book, file);
-    books.unshift(book); shelf = 'All'; $('search').value = ''; draw(); tell('On your shelf', 'good');
+    books.unshift(book); shelf = 'All'; for (const s of Object.values(picked)) s.clear(); $('search').value = ''; draw(); tell('On your shelf', 'good');
+    if (alone && !document.querySelector('dialog[open]') && !current()) edit(book.id, true); // ask for the details while the book is fresh in mind
   } finally { source.close(); }
 }
 function askPassword(name, wrong) {
@@ -103,13 +134,15 @@ function notice(text, stay) { $('notice').textContent = text; $('notice').hidden
 
 // ---- changing a book ----
 let editing;
-function edit(id) {
+function edit(id, fresh) {
   const b = editing = books.find((x) => x.id === id); if (!b) return;
-  for (const k of ['title', 'author', 'category', 'lang']) $(`e-${k}`).value = b[k] || '';
+  $('e-head').textContent = fresh ? 'Your book is on the shelf' : 'Edit book'; $('e-hint').hidden = !fresh;
+  for (const k of ['title', 'author', 'category', 'lang', 'quiz', ...FIELDS]) $(`e-${k}`).value = b[k] || '';
   $('e-fav').checked = !!b.fav; armed(false); $('edit').returnValue = ''; $('edit').showModal();
 }
 const armed = (on) => { $('e-remove').dataset.sure = on ? '1' : ''; $('e-remove').textContent = on ? 'Yes, remove it' : 'Remove book'; };
-$('e-form').addEventListener('submit', () => { if (!editing) return; change(editing, { title: $('e-title').value.trim() || editing.title, author: $('e-author').value.trim(), category: $('e-category').value, lang: $('e-lang').value, fav: $('e-fav').checked }).then(draw); draw(); });
+$('e-form').addEventListener('submit', () => { if (!editing) return; change(editing, { ...Object.fromEntries(FIELDS.map((k) => [k, $(`e-${k}`).value])), quiz: webLink($('e-quiz').value), title: $('e-title').value.trim() || editing.title, author: $('e-author').value.trim(), category: $('e-category').value, lang: $('e-lang').value, fav: $('e-fav').checked }).then(draw); draw(); });
+const webLink = (text) => { try { const u = new URL(text.trim()); return /^https?:$/.test(u.protocol) ? u.href : ''; } catch { return ''; } };
 $('e-remove').addEventListener('click', async () => {
   if (!$('e-remove').dataset.sure) return armed(true);
   const b = editing; $('edit').close();
@@ -128,6 +161,15 @@ function route() {
 }
 addEventListener('hashchange', route);
 $('search').addEventListener('input', draw);
+$('filters').innerHTML = FILTERS.map((f) => `<button type="button" id="f-${f.id}" data-filter="${f.id}" aria-expanded="false" aria-controls="f-panel">${f.name}</button>`).join('') + '<button type="button" id="f-clear" hidden>Clear filters</button>';
+$('filters').addEventListener('click', (e) => {
+  const id = e.target.dataset.filter;
+  if (id) openFilter = openFilter === id ? '' : id;
+  else if (e.target.id === 'f-clear') { for (const s of Object.values(picked)) s.clear(); openFilter = ''; $('f-age').focus(); } else return;
+  draw();
+});
+$('f-panel').addEventListener('change', (e) => { const set = picked[openFilter]; if (e.target.checked) set.add(e.target.value); else set.delete(e.target.value); draw(); });
+$('f-panel').addEventListener('keydown', (e) => { if (e.key === 'Escape') { const id = openFilter; openFilter = ''; draw(); $(`f-${id}`).focus(); } });
 $('chips').addEventListener('click', (e) => { const x = e.target.closest('[data-shelf]')?.dataset.shelf; if (x) { shelf = x; draw(); document.querySelector(`[data-shelf="${x}"]`)?.focus(); } });
 document.addEventListener('click', (e) => { const id = e.target.closest('[data-edit]')?.dataset.edit; if (id) edit(id); });
 for (const b of document.querySelectorAll('[data-add]')) b.addEventListener('click', () => $('file').click());

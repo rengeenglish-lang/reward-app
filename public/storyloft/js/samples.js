@@ -48,7 +48,7 @@ const grass = (y, color, n = 40) => { for (let i = 0; i < n; i++) { const x = ra
 const NIGHT = ['#14245c', '#4b62b8'], DUSK = ['#31408f', '#f6a57c'], DAY = ['#7fd0f2', '#e6f8ff'];
 
 export const samples = [
-  { id: 'sample-lighthouse', title: 'The Lighthouse Cat', author: 'Storyloft', category: 'Stories', lang: 'en-GB', ink: '#1d2c56', pages: [
+  { id: 'sample-lighthouse', title: 'The Lighthouse Cat', author: 'Storyloft', category: 'Stories', lang: 'en-GB', age: '6–8', level: 'A1', kind: 'Fiction', format: 'Picture book', ink: '#1d2c56', pages: [
     { cover: 1, title: 'The Lighthouse Cat', draw() { sky(...NIGHT); stars(60); moon(150, 330, 62); sea(800, '#27509c', '#142b66'); rock(760, '#2a3857'); lighthouse(560, 830, 1.02); cat(260, 860, 1.05); } },
     { text: 'Biscuit lived at the top of a tall, tall lighthouse. Every night, she watched the sea.', draw() { sky(...DUSK); stars(16, 3, 200); sea(660, '#4766b8', '#2d4591'); rock(560); lighthouse(230, 610, .98); boat(730, 700, .42); } },
     { text: 'Click! The big light went round and round. It said to the ships, “This way! This way!”', draw() { sky(...NIGHT); stars(50, 5); sea(640, '#27509c', '#1b3a80'); lighthouse(450, 790, 1.25); boat(130, 700, .4); boat(780, 690, .36, '#ffe9c7', '#2a9d9a'); } },
@@ -59,7 +59,7 @@ export const samples = [
     { text: 'Now two lights shine on the sea at night. One is very big. And one is very, very brave.', draw() { sky(...DUSK); stars(20, 2, 240); sea(660, '#4766b8', '#2d4591'); rock(590); lighthouse(190, 640, .92); cat(430, 690, .95, { asleep: true }); boat(740, 730, .5); } },
     { cover: 1, back: 1, title: 'The end', draw() { sky(...NIGHT); stars(80, 12, 900); moon(450, 440, 150); cat(450, 900, 1.05, { asleep: true }); } },
   ] },
-  { id: 'sample-water', title: 'Where Does Rain Go?', author: 'Storyloft', category: 'Science', lang: 'en-GB', ink: '#0e4a6b', pages: [
+  { id: 'sample-water', title: 'Where Does Rain Go?', author: 'Storyloft', category: 'Science', lang: 'en-GB', age: '6–8', level: 'A2', kind: 'Non-fiction', format: 'Picture book', ink: '#0e4a6b', pages: [
     { cover: 1, title: 'Where Does Rain Go?', draw() { sky('#39b3e6', '#c9f0fb'); cloud(250, 370, 1.35); cloud(700, 330, 1.1); rain(450, 430, 34, 760, 200); hill(860, 40, '#74c365', 1); hill(940, 30, '#4da657', 3); drop(450, 800, 2); } },
     { text: 'This is Plip. Plip is a drop of rain. Plip lives in a big, soft cloud.', draw() { sky(...DAY); sun(760, 130, 74); cloud(440, 440, 3.1); drop(440, 400, 1.35); cloud(150, 150, .8); } },
     { text: 'The cloud gets heavy. Down, down, down comes the rain! Plip lands on a mountain.', draw() { sky('#8fb9d6', '#dcecf4'); cloud(250, 150, 1.6, '#e8eef4'); cloud(680, 130, 1.5, '#d7e1ea'); rain(450, 230, 44, 820, 260); peak(230, 830, 330, 460, '#7f93b8'); peak(640, 830, 380, 560, '#6c82ab'); drop(630, 330, .8, 'wow'); } },
@@ -71,7 +71,7 @@ export const samples = [
     { text: '', title: 'The water cycle', draw() { sky(...DAY); sun(110, 120, 60); cloud(620, 150, 1.5); rain(640, 240, 16, 220, 150); peak(700, 660, 260, 330, '#7f93b8'); hill(650, 14, '#74c365', 1); fill('#3aa6df', () => { c.moveTo(0, 660); c.quadraticCurveTo(330, 640, 480, 830); c.lineTo(0, 830); }); const arrow = (d, x, y, a) => { line('#e4572e', 12, d); c.save(); c.translate(x, y); c.rotate(a); poly('#e4572e', 0, -26, 40, 0, 0, 26); c.restore(); }; arrow(() => { c.moveTo(170, 600); c.quadraticCurveTo(190, 330, 380, 220); }, 372, 224, -.5); arrow(() => { c.moveTo(560, 640); c.quadraticCurveTo(480, 700, 420, 724); }, 428, 720, 2.75); label('rises', 160, 380); label('rain', 800, 330); label('river', 580, 740); label('sea', 130, 760); } },
     { cover: 1, back: 1, title: 'Drip, drop, goodbye!', draw() { sky('#39b3e6', '#c9f0fb'); cloud(450, 420, 2.2); hill(900, 40, '#74c365', 1); drop(450, 820, 1.4); } },
   ] },
-  { id: 'sample-stars', title: 'Pip Counts the Stars', author: 'Storyloft', category: 'Numbers', lang: 'en-GB', ink: '#3b2457', pages: [
+  { id: 'sample-stars', title: 'Pip Counts the Stars', author: 'Storyloft', category: 'Numbers', lang: 'en-GB', age: '3–5', level: 'Pre-A1', kind: 'Fiction', format: 'Picture book', ink: '#3b2457', pages: [
     { cover: 1, title: 'Pip Counts the Stars', draw() { sky('#3b2a7a', '#e58bb0'); stars(50, 20); star(180, 380, 46); star(700, 340, 60); star(560, 500, 34); hill(860, 50, '#4a2f6b', 1); hill(950, 30, '#372252', 3); pine(120, 900, 1.6, '#2d3f63'); pine(790, 920, 2, '#2d3f63'); owl(450, 920, 1.7); } },
     ...[['One', 'One bright star wakes up. “Hello,” says Pip the owl.'], ['Two', 'Two stars wink above the tall, dark trees.'], ['Three', 'Three stars dance over the sleepy hills.'], ['Four', 'Four stars peep in at the window. Shhh!'], ['Five', 'Five stars! Pip has one for every feather on her tail.']].map(([title, text], i) => ({ title, text, draw() {
       const tones = [['#2f3f95', '#f3a8a0'], ['#263a86', '#c990c4'], ['#22307a', '#8f86d0'], ['#1f2a68', '#6d7ac8'], ['#191f52', '#5160b0']][i]; sky(...tones); stars(24 + i * 8, 30 + i);

@@ -31,7 +31,7 @@ export async function openReader(book, { save, askPassword }) {
     const flipper = me.flipper = new Flipper(canvas, me.source, {
       inset: innerWidth < 700 || innerHeight < 500 ? { x: 10, top: 60, bottom: 58 } : { x: 72, top: 76, bottom: 78 }, layout: settings.get('layout', 'auto'),
       onChange: () => now === me && arrived(), onTurn: (k) => settings.get('sound', true) && rustle(k),
-      onEnd: () => { $('r-end').hidden = false; $('r-again').focus(); }, onTapMiddle: () => el.classList.toggle('quiet'), onZoom: showZoom,
+      onEnd: () => { $('r-quiz').hidden = !book.quiz; if (book.quiz) $('r-quiz').href = book.quiz; $('r-end').hidden = false; $('r-again').focus(); }, onTapMiddle: () => el.classList.toggle('quiet'), onZoom: showZoom,
     });
     flipper.setTint(PAPERS[settings.get('paper', 'day')] || PAPERS.day); paper();
     const start = book.finished && book.page >= me.source.count - 1 ? 1 : book.page || 1;
