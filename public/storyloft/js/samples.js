@@ -1,8 +1,10 @@
 /** The built-in picture books, all original, so that the shelf is never empty. */
 import { FONT, boat, c, cat, cloud, dot, drop, fill, fish, grad, hill, house, label, lighthouse, line, moon, oval, owl, peak, pine, poly, put, rain, rand, rock, sea, sky, star, stars, sun, tree, NIGHT, DUSK, DAY } from './art.js';
 import { young } from './young.js';
+import { collage } from './collage.js';
 
 export const samples = [
+  ...collage,
   ...young,
   { id: 'sample-lighthouse', title: 'The Lighthouse Cat', author: 'Storyloft', category: 'Stories', lang: 'en-GB', age: '6–8', level: 'A1', kind: 'Fiction', format: 'Picture book', ink: '#1d2c56', pages: [
     { cover: 1, title: 'The Lighthouse Cat', draw() { sky(...NIGHT); stars(60); moon(150, 330, 62); sea(800, '#27509c', '#142b66'); rock(760, '#2a3857'); lighthouse(560, 830, 1.02); cat(260, 860, 1.05); } },
