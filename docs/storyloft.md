@@ -2,8 +2,7 @@
 
 A children's library where any PDF opens as a book with pages that bend and turn by hand. Plain HTML, CSS and JavaScript: there is no build step and no server.
 
-- Run it: `python3 -m http.server 8080` in this folder, then open http://localhost:8080. (Opening `index.html` as a file does not work: browsers block modules there.)
-- Put it online: on Vercel, make a new project from this repository and set **Root Directory** to `storyloft`, framework preset **Other**. Any static host works.
+It lives in `public/storyloft` and is served with the classroom app at `/storyloft`. The dashboard links to it from **Reading & resources**. To run it alone: `python3 -m http.server 8080` in that folder.
 
 | File | What it does |
 | --- | --- |

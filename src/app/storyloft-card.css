@@ -1,0 +1,12 @@
+.storyloft-card{display:flex;align-items:center;gap:36px;margin:22px 0;padding:22px 32px;border-radius:22px;background:#ffc933;color:#123b45;overflow:hidden}
+.storyloft-covers{display:flex;flex:none;padding-left:14px}
+.storyloft-covers img{width:104px;height:auto;margin-left:-14px;border-radius:3px 9px 9px 3px;box-shadow:0 8px 18px rgba(18,59,69,.4);transform:rotate(-6deg)}
+.storyloft-covers img:nth-child(2){transform:translateY(-4px);z-index:1}
+.storyloft-covers img:nth-child(3){transform:rotate(6deg)}
+.storyloft-words{min-width:0}
+.storyloft-card h2{margin:0;color:#123b45;font-size:28px;line-height:1.1}
+.storyloft-card p{margin:8px 0 16px;color:#123b45;font-size:16px;line-height:1.45;max-width:52ch}
+.storyloft-card a{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:8px 20px;border-radius:14px;background:#123b45;color:#fff;font-size:16px;font-weight:800;text-decoration:none}
+.storyloft-card a:hover{background:#0b2931}
+.storyloft-card a:focus-visible{outline:3px solid #123b45;outline-offset:3px}
+@media(max-width:620px){.storyloft-card{flex-direction:column;align-items:flex-start;gap:18px;padding:22px 20px}.storyloft-covers img{width:88px}}

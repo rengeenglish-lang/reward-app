@@ -1,6 +1,10 @@
 import type { NextConfig } from 'next';
 
 const config: NextConfig = {
+  // The picture-book library is a static site in public/storyloft.
+  async redirects() {
+    return [{ source: '/storyloft', destination: '/storyloft/index.html', permanent: false }];
+  },
   async headers() {
     return [{ source: '/(.*)', headers: [
       { key: 'X-Content-Type-Options', value: 'nosniff' },

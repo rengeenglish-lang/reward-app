@@ -7,6 +7,7 @@ import BookrReading, { type ReaderClass, type ReaderStudent } from './bookr-read
 import { bookrWeeks, isIssued, issueDate, latestFriday } from '@/lib/bookr-schedule';
 import { readingAnswerBanks } from '@/lib/reading-answers';
 import FlipbookPdf from './flipbook-pdf';
+import StoryloftCard from './storyloft-card';
 
 type SavedSite = { id: string; name: string; url: string };
 type StoredMaterial = { id: string; name: string; file?: Blob; size: number };
@@ -329,6 +330,7 @@ export default function ClassroomSites({ classrooms = [], students = [], classro
       <p className="eyebrow">YOUR READING HUB</p>
       <h1>Reading &amp; <em>resources</em></h1>
       <p className="subhead">BOOKR books, the anthology, websites and answer keys, all in one place.</p>
+      <StoryloftCard/>
       <div className="hub-tiles" role="tablist">{([['bookr','📚','BOOKR books','Weekly Friday issue'],['pdf','📖','Anthology PDF','Shared material'],['sites','🌐','Websites','Saved classroom links'],['answers','💡','Answer reveal','Story answers']] as const).map(([id,icon,label,note])=><button key={id} role="tab" aria-selected={hub===id} className={`hub-tile ${hub===id?'active':''}`} onClick={()=>setHub(id)}><span className="hub-tile-icon" aria-hidden="true">{icon}</span><strong>{label}</strong><small>{note}</small></button>)}</div>
 
       {hub==='bookr'&&bookrStart&&<BookrReading classrooms={classrooms} students={students} startFriday={bookrStart} initialClassroomId={classroomId}/>}
