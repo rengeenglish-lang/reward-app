@@ -74,9 +74,9 @@ export function openSample(id) {
       const canvas = Object.assign(document.createElement('canvas'), { width: w, height: h });
       drawSample(canvas.getContext('2d', { alpha: false }), book, number - 1, w, h); return canvas;
     },
-    text: async (number) => [book.pages[number - 1].title, book.pages[number - 1].text].filter(Boolean).join('. '),
+    text: async (number) => [book.pages[number - 1].title, book.pages[number - 1].text].filter(Boolean).join('. ').replaceAll('\n', ' '),
     close() {},
   };
 }
 let fonts;
-const fontsReady = () => fonts ||= Promise.race([Promise.all(['800 40px "Baloo 2"', '600 40px "Baloo 2"'].map((f) => document.fonts.load(f))), new Promise((r) => setTimeout(r, 1500))]).catch(() => {});
+const fontsReady = () => fonts ||= Promise.race([Promise.all(['800 40px "Baloo 2"', '600 40px "Baloo 2"', '600 40px Nunito', '400 40px Literata'].map((f) => document.fonts.load(f))), new Promise((r) => setTimeout(r, 1500))]).catch(() => {});

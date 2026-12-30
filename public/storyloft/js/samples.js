@@ -1,6 +1,10 @@
 /** The built-in picture books, all original, so that the shelf is never empty. */
 import { FONT, boat, c, cat, cloud, dot, drop, fill, fish, grad, hill, house, label, lighthouse, line, moon, oval, owl, peak, pine, poly, put, rain, rand, rock, sea, sky, star, stars, sun, tree, NIGHT, DUSK, DAY } from './art.js';
 import { young } from './young.js';
+import { mid1 } from './mid1.js';
+import { mid2 } from './mid2.js';
+import { teen1 } from './teen1.js';
+import { teen2 } from './teen2.js';
 import { collage } from './collage.js';
 import { bold } from './bold.js';
 import { bold7 } from './bold7.js';
@@ -32,6 +36,10 @@ export const samples = [
   ...cosy,
   ...collage,
   ...young,
+  ...mid1,
+  ...mid2,
+  ...teen1,
+  ...teen2,
   { id: 'sample-lighthouse', title: 'The Lighthouse Cat', author: 'Storyloft', category: 'Stories', lang: 'en-GB', age: '6–8', level: 'A1', kind: 'Fiction', format: 'Picture book', ink: '#1d2c56', pages: [
     { cover: 1, title: 'The Lighthouse Cat', draw() { sky(...NIGHT); stars(60); moon(150, 330, 62); sea(800, '#27509c', '#142b66'); rock(760, '#2a3857'); lighthouse(560, 830, 1.02); cat(260, 860, 1.05); } },
     { text: 'Biscuit lived at the top of a tall, tall lighthouse. Every night, she watched the sea.', draw() { sky(...DUSK); stars(16, 3, 200); sea(660, '#4766b8', '#2d4591'); rock(560); lighthouse(230, 610, .98); boat(730, 700, .42); } },
