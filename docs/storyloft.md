@@ -21,6 +21,7 @@ It lives in `public/storyloft` and is served with the classroom app at `/storylo
 | `js/scenes.js` | Turns those picture words into scenes, and lays out the story pages. |
 | `js/kit.js` | Animals and things for most of these books, drawn with a different pen for each style. |
 | `js/art.js` | The drawing kit that their pages are made from. |
+| `js/covers.js`, `covers/` | Painted covers. A book whose id is listed in `covers.js` shows `covers/<id>.jpg` (900 × 1120) on its front and back in place of the drawn art; the title and series strip are still drawn on top. Take an id out of the list to bring the drawn cover back. |
 | `vendor/` | pdf.js 6.4.299 (Apache 2.0) with its fonts, character maps and image decoders. |
 
 Books are kept **only in the browser that added them**. Sharing books between devices needs a server, sign-in and file storage, none of which is here yet. `store.js` is the only file that would change.

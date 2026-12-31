@@ -1,0 +1,16 @@
+/** Painted covers: books listed here show a picture from ../covers/<id>.jpg on the front and back, in place of the drawn art. The drawn art stays in the code, so taking an id out of this list brings the old cover back. */
+export const painted = new Set([
+  'bounce-1', 'bounce-2',
+]);
+
+const loaded = new Map();
+/** The cover picture for a book, or null when it has none or it will not load. */
+export function coverArt(id) {
+  if (!painted.has(id)) return Promise.resolve(null);
+  if (!loaded.has(id)) loaded.set(id, new Promise((resolve) => {
+    const img = new Image(); img.decoding = 'async';
+    img.onload = () => resolve(img); img.onerror = () => { loaded.delete(id); resolve(null); };
+    img.src = new URL(`../covers/${id}.jpg`, import.meta.url).href;
+  }));
+  return loaded.get(id);
+}

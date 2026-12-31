@@ -1,6 +1,7 @@
 /** A book the flipper can draw: { count, aspect, render(), text(), close() }. PDFs and the built-in books look the same from outside. */
 import { samples } from './samples.js';
 import { drawSample, SAMPLE_W, SAMPLE_H } from './art.js';
+import { coverArt } from './covers.js';
 
 const here = (path) => new URL(`../vendor/${path}`, import.meta.url).href;
 let library;
@@ -70,9 +71,10 @@ export function openSample(id) {
   return {
     count: book.pages.length, aspect: SAMPLE_W / SAMPLE_H,
     async render(number, w, h) {
-      await fontsReady();
+      const page = book.pages[number - 1];
+      const [, art] = await Promise.all([fontsReady(), page.cover ? coverArt(book.id) : null]);
       const canvas = Object.assign(document.createElement('canvas'), { width: w, height: h });
-      drawSample(canvas.getContext('2d', { alpha: false }), book, number - 1, w, h); return canvas;
+      drawSample(canvas.getContext('2d', { alpha: false }), book, number - 1, w, h, art); return canvas;
     },
     text: async (number) => [book.pages[number - 1].title, book.pages[number - 1].text].filter(Boolean).join('. ').replaceAll('\n', ' '),
     close() {},
