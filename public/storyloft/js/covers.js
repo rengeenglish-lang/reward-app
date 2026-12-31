@@ -1,6 +1,6 @@
 /** Painted covers: books listed here show a picture from ../covers/<id>.jpg on the front and back, in place of the drawn art. The drawn art stays in the code, so taking an id out of this list brings the old cover back. */
 export const painted = new Set([
-  'bounce-1', 'bounce-2',
+  'bounce-1', 'bounce-2', 'bounce-3', 'bounce-4', 'crumb-1', 'crumb-2', 'nora-1',
 ]);
 
 const loaded = new Map();
