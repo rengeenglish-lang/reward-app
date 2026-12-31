@@ -1,5 +1,9 @@
 /** The built-in picture books, all original, so that the shelf is never empty. */
 import { FONT, boat, c, cat, cloud, dot, drop, fill, fish, grad, hill, house, label, lighthouse, line, moon, oval, owl, peak, pine, poly, put, rain, rand, rock, sea, sky, star, stars, sun, tree, NIGHT, DUSK, DAY } from './art.js';
+import { mystery } from './mystery.js';
+import { quest } from './quest.js';
+import { everyday } from './everyday.js';
+import { beyond } from './beyond.js';
 import { young } from './young.js';
 import { collage } from './collage.js';
 import { bold } from './bold.js';
@@ -17,6 +21,10 @@ import { quiet } from './quiet.js';
 import { cosy } from './cosy.js';
 
 export const samples = [
+  ...mystery,
+  ...quest,
+  ...everyday,
+  ...beyond,
   ...bold7,
   ...playful7,
   ...peek7,

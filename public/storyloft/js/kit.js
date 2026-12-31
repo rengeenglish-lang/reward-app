@@ -152,6 +152,65 @@ export const sleeper = (name, x, y, s, k, o = {}) => thing('bed', x, y, s, k, ()
 export const maker = (style, p, meta) => { const make = (id, title, category, inkColor, cover, ...pages) => ({
   id: `${style}-${id}`, title, author: 'Storyloft', category, lang: 'en-GB', age: '3–5', level: 'Pre-A1', kind: 'Fiction', format: 'Picture book', big: true, ...meta, ink: inkColor,
   pages: [[title, cover], ...pages].map(([t, draw], i) => ({ ...(i === 0 ? { cover: 1, title: t } : i === pages.length ? { cover: 1, back: 1, title: t } : { text: t }), draw() { pen = p; zoom = 1; seed = 11 + i * 977 + id.length * 131; draw(); } })),
-}); if (!meta) make.older = maker(`${style}7`, p, { age: '5–7', level: 'A1', big: 'mid' }); return make; };
+}); if (!meta) make.older = maker(`${style}7`, p, { age: '6–8', level: 'A1', big: 'mid' }); return make; };
+/** How much prose a chapter-book page holds: about 41 characters to a line,
+ *  6 lines under a chapter's picture and heading, 16 on a page of its own. */
+const PER_LINE = 40, OPENER = 6, BODY = 16;
+const tall = (t) => Math.ceil(t.length / PER_LINE);
+/** Break one over-long paragraph between sentences. */
+const halve = (t, room) => {
+  const bits = t.match(/[^.!?\u201d]+[.!?]+[\u201d\u2019]?\s*/g) || [t];
+  const out = []; let cur = '';
+  for (const b of bits) { if (cur && tall(cur + b) > room) { out.push(cur.trim()); cur = ''; } cur += b; }
+  if (cur.trim()) out.push(cur.trim());
+  return out;
+};
+/** Lay a chapter's prose out over pages, choosing the breaks that leave the pages
+ *  most evenly filled rather than simply filling each one until it overflows. */
+export function paginate(prose, first = OPENER, rest = BODY) {
+  const bits = [];
+  prose.split('\n\n').map((t) => t.trim()).filter(Boolean).forEach((para, i) => {
+    // the opening paragraph has less room under the picture, so break that one sooner
+    const room = i === 0 ? first : rest;
+    bits.push(...(tall(para) > room ? halve(para, room) : [para]));
+  });
+  const n = bits.length, h = bits.map(tall);
+  const used = (i, j) => { let t = 0; for (let k = i; k < j; k++) t += h[k] + (k > i ? 0.4 : 0); return t; };
+  const best = [[], []]; // [afterFirstPage][index] -> { cost, j }
+  const solve = (i, later) => {
+    if (i === n) return { cost: 0, j: n };
+    const seen = best[later ? 1 : 0];
+    if (seen[i]) return seen[i];
+    const cap = later ? rest : first;
+    let pick = null;
+    for (let j = i + 1; j <= n; j++) {
+      const fill = used(i, j);
+      if (fill > cap && j > i + 1) break;
+      const over = Math.max(0, fill - cap);
+      const slack = Math.max(0, cap - fill);
+      const next = solve(j, true);
+      const cost = slack * slack + over * over * 60 + next.cost;
+      if (!pick || cost < pick.cost) pick = { cost, j };
+      if (fill > cap) break;
+    }
+    return (seen[i] = pick);
+  };
+  const pages = [];
+  for (let i = 0, later = false; i < n; later = true) { const { j } = solve(i, later); pages.push(bits.slice(i, j).join('\n\n')); i = j; }
+  return pages;
+}
+
+/** A chapter book for older readers. Each chapter is [title, picture, its whole prose];
+ *  the prose is broken across pages here. The last argument is [closing words, picture]. */
+export const novelist = (style, p, meta = {}) => (id, title, category, inkColor, cover, ...rest) => {
+  const back = rest.pop(), chapters = rest;
+  const scene = (draw, n) => function () { pen = p; zoom = 1; seed = 11 + n * 977 + id.length * 131; draw(); };
+  const pages = [{ cover: 1, title, draw: scene(cover, 0) }];
+  chapters.forEach(([name, picture, prose], ci) => paginate(prose).forEach((text, pi) => pages.push(
+    pi === 0 ? { chapter: ci + 1, title: name, text, draw: scene(picture, ci + 1) } : { text })));
+  pages.push({ cover: 1, back: 1, title: back[0], draw: scene(back[1], 90) });
+  return { id: `${style}-${id}`, title, author: 'Storyloft', category, lang: 'en-GB', age: '9\u201312', level: 'B1', kind: 'Fiction', format: 'Chapter book', layout: 'chapter', paper: '#fdf8ec', ink: inkColor, ...meta, pages };
+};
+
 /** Marks a book as true rather than made up. */
 export const fact = (b) => ({ ...b, kind: 'Non-fiction' });

@@ -3,7 +3,7 @@ import { c } from './art.js';
 import { fact } from './kit.js';
 import { teller, rnd, cut, blob, strip, marks, curve, at, eye, paper, land, sunny, moony, star, cloud, leaf, blades, apple, blossom, tree, hedgehog, bird, snail, bee, fox, whale, fishy, crab, octopus, turtle, weeds, deep, egg, shell, chick, dino, flurry, pile } from './collage.js';
 
-const book = teller('paper7', { age: '5–7', level: 'A1', big: 'mid' });
+const book = teller('paper7', { age: '6–8', level: 'A1', big: 'mid' });
 const twig = () => strip('brown', -20, 250, 400, 180, 920, 260, 44, 30);
 const rainy = (n = 34) => { for (let i = 0; i < n; i++) { const x = rnd() * 900, y = 190 + rnd() * 470; cut('blue', [x, y - 24, x + 9, y + 6, x, y + 18, x - 9, y + 6]); } };
 const daisy = (x, y, s, k = 'white') => { strip('green', x, y, x + 14, y - 80 * s, x, y - 160 * s, 13, 9); blossom(x, y - 170 * s, 2 * s, k); };

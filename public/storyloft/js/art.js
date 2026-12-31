@@ -52,9 +52,44 @@ function flow(text, width) { const out = ['']; for (const w of text.split(' ')) 
 /** As few lines as fit, then evened out so that no word is left on its own. */
 function wrap(text, width) { const lines = flow(text, width).length; let w = width; while (w > 120 && flow(text, w - 10).length === lines) w -= 10; return flow(text, w); }
 
+/** The lines of one paragraph at the current font, broken to a width. */
+const rows = (text, width) => { const out = ['']; for (const w of text.split(' ')) { const t = out.at(-1) ? `${out.at(-1)} ${w}` : w; if (c.measureText(t).width > width && out.at(-1)) out.push(w); else out[out.length - 1] = t; } return out; };
+
+/** A page of a chapter book: prose set to the left, under a picture when a chapter opens.
+ *  The type steps down a little rather than ever running off the foot of the page. */
+export const CHAPTER_ART = 430;
+function drawChapterPage(book, page, index) {
+  const M = 104, W = 900 - M * 2, FLOOR = 1040;
+  let y = 208, head = 0, heading = [];
+  if (page.draw) {
+    c.save(); c.beginPath(); c.rect(0, 0, 900, CHAPTER_ART); c.clip(); page.draw(); c.restore();
+    c.save(); c.globalAlpha = .22; c.fillStyle = book.ink; c.fillRect(M, 478, W, 3); c.restore();
+    y = 552;
+  }
+  if (page.chapter) { c.font = `800 52px ${FONT}`; heading = rows(page.title, W); head = 64 + heading.length * 60 + 28; }
+  const paras = page.text.split('\n\n'), room = FLOOR - y - head;
+  let size = 34, step = 50, gap = 17, body = [];
+  for (;;) {
+    step = Math.round(size * 1.47); gap = Math.round(size * .5); c.font = `600 ${size}px ${FONT}`;
+    body = paras.map((t) => rows(t, W));
+    if (body.reduce((n, r) => n + r.length * step + gap, -gap) <= room || size <= 25) break;
+    size -= 1;
+  }
+  page.tight = size; // the checker reads this
+  c.fillStyle = book.ink; c.textAlign = 'center';
+  if (page.chapter) {
+    c.save(); c.globalAlpha = .62; c.font = `700 27px ${FONT}`; c.fillText(`CHAPTER ${page.chapter}`, 450, y); c.restore(); y += 64;
+    c.font = `800 52px ${FONT}`; for (const t of heading) { c.fillText(t, 450, y); y += 60; } y += 28;
+  }
+  c.textAlign = 'left'; c.font = `600 ${size}px ${FONT}`;
+  for (const lines of body) { for (const t of lines) { c.fillText(t, M, y); y += step; } y += gap; }
+  c.save(); c.globalAlpha = .5; c.textAlign = 'center'; c.font = `600 26px ${FONT}`; c.fillText(index + 1, 450, 1074); c.restore();
+}
+
 export function drawSample(ctx, book, index, w, h) {
   const page = book.pages[index]; c = ctx;
-  c.save(); c.scale(w / SAMPLE_W, h / SAMPLE_H); c.fillStyle = '#fffdf7'; c.fillRect(0, 0, 900, 1120);
+  c.save(); c.scale(w / SAMPLE_W, h / SAMPLE_H); c.fillStyle = book.paper || '#fffdf7'; c.fillRect(0, 0, 900, 1120);
+  if (book.layout === 'chapter' && !page.cover) { c.textBaseline = 'alphabetic'; drawChapterPage(book, page, index); c.restore(); return; }
   c.save(); if (!page.cover) { c.beginPath(); c.rect(0, 0, 900, 800); c.clip(); } page.draw(); c.restore();
   c.textAlign = 'center'; c.textBaseline = 'alphabetic';
   if (page.cover) {

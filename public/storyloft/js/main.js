@@ -10,7 +10,7 @@ const CATEGORIES = ['Stories', 'Science', 'Numbers', 'Languages', 'History', 'An
 const LANGUAGES = { en: 'English', tr: 'Türkçe', fr: 'Français', de: 'Deutsch', es: 'Español', ar: 'العربية' };
 // Each filter: its button, the choices, and how to read a book's own value. The first four are also fields in the Edit window.
 const FILTERS = [
-  { id: 'age', name: 'Age', options: ['3–5', '5–7', '6–8', '9–12', '13+'] },
+  { id: 'age', name: 'Age', options: ['3–5', '6–8', '9–12', '13+'] },
   { id: 'level', name: 'Reading Level', options: ['Pre-A1', 'A1', 'A2', 'B1', 'B2+'] },
   { id: 'kind', name: 'Fiction/Non-Fiction', options: ['Fiction', 'Non-fiction'] },
   { id: 'format', name: 'Format', options: ['Picture book', 'Chapter book', 'Comic', 'Textbook', 'Worksheet'] },
