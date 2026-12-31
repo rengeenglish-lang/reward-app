@@ -1,5 +1,6 @@
 /** The paintbox for the built-in books: small drawings that the pages are put together from. */
 import { drawStory } from './scenes.js';
+import { drawComic, drawBand } from './levels.js';
 export const SAMPLE_W = 900, SAMPLE_H = 1120;
 export const FONT = '"Baloo 2", "Trebuchet MS", sans-serif';
 export let c; // the page being drawn, 900 x 1120
@@ -56,8 +57,10 @@ function wrap(text, width) { const lines = flow(text, width).length; let w = wid
 export function drawSample(ctx, book, index, w, h) {
   const page = book.pages[index]; c = ctx;
   c.save(); c.scale(w / SAMPLE_W, h / SAMPLE_H); c.fillStyle = '#fffdf7'; c.fillRect(0, 0, 900, 1120);
+  if (page.panels) { drawComic(book, page, index); c.restore(); return; }
   if (book.print && !page.cover) { drawStory(book, page, index); c.restore(); return; }
   c.save(); if (!page.cover) { c.beginPath(); c.rect(0, 0, 900, 800); c.clip(); } page.draw(); c.restore();
+  if (book.series && page.cover && !page.back) drawBand(book);
   c.textAlign = 'center'; c.textBaseline = 'alphabetic';
   if (page.cover) {
     c.font = `800 ${page.back ? 76 : 104}px ${FONT}`; const lines = wrap(page.title, 780);

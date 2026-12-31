@@ -1,5 +1,15 @@
 /** The built-in picture books, all original, so that the shelf is never empty. */
 import { FONT, boat, c, cat, cloud, dot, drop, fill, fish, grad, hill, house, label, lighthouse, line, moon, oval, owl, peak, pine, poly, put, rain, rand, rock, sea, sky, star, stars, sun, tree, NIGHT, DUSK, DAY } from './art.js';
+import { lv0a } from './lv0a.js';
+import { lv0b } from './lv0b.js';
+import { lv1a } from './lv1a.js';
+import { lv1b } from './lv1b.js';
+import { lv2a } from './lv2a.js';
+import { lv2b } from './lv2b.js';
+import { lv3a } from './lv3a.js';
+import { lv3b } from './lv3b.js';
+import { lv4a } from './lv4a.js';
+import { lv4b } from './lv4b.js';
 import { young } from './young.js';
 import { mid1 } from './mid1.js';
 import { mid2 } from './mid2.js';
@@ -21,6 +31,16 @@ import { quiet } from './quiet.js';
 import { cosy } from './cosy.js';
 
 export const samples = [
+  ...lv1a,
+  ...lv2a,
+  ...lv0a,
+  ...lv3a,
+  ...lv1b,
+  ...lv2b,
+  ...lv0b,
+  ...lv3b,
+  ...lv4a,
+  ...lv4b,
   ...bold7,
   ...playful7,
   ...peek7,

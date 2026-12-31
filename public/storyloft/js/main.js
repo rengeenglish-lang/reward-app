@@ -34,8 +34,22 @@ async function start() {
   const byId = new Map(saved.map((b) => [b.id, b]));
   books = [...saved.filter((b) => !b.sample), ...samples.map(({ id, title, author, category, lang, age, level, kind, format, pages }, i) => ({ id, sample: true, title, author, category, lang, age, level, kind, format, pages: pages.length, added: -i, ...byId.get(id) }))];
   draw(); heroBook(); if (!lasting) notice('This browser is blocking storage, so books you add will be gone when you close the page.', true);
-  await Promise.all(samples.map(async ({ id }) => { const s = openSample(id), c = await s.render(1, 400, 498); covers.set(id, c.toDataURL('image/jpeg', 0.88)); }));
-  draw(); route();
+  route();
+}
+
+// The built-in covers are drawn only when they are about to be seen, so a shelf of hundreds of books opens quickly.
+const waiting = new Set(); let drawing = false;
+const near = new IntersectionObserver((seen) => { for (const { isIntersecting, target } of seen) isIntersecting ? waiting.add(target) : waiting.delete(target); drawCovers(); }, { rootMargin: '500px 0px' });
+async function drawCovers() {
+  if (drawing) return; drawing = true;
+  while (waiting.size) {
+    const spot = waiting.values().next().value, id = spot.dataset.late; waiting.delete(spot); near.unobserve(spot);
+    try {
+      if (!covers.has(id)) { const page = await openSample(id).render(1, 400, 498); covers.set(id, page.toDataURL('image/jpeg', 0.88)); await new Promise((r) => setTimeout(r)); }
+      if (spot.isConnected) { spot.innerHTML = `<img src="${covers.get(id)}" alt="" draggable="false">`; delete spot.dataset.late; }
+    } catch (error) { console.error(error); }
+  }
+  drawing = false;
 }
 
 // ---- shelves ----
@@ -46,7 +60,7 @@ function cover(b) {
 const reading = (b) => b.opened && !b.finished && b.page > 1;
 function card(b) {
   const src = cover(b), done = Math.round((b.page || 1) / b.pages * 100);
-  return `<li><a class="book" href="#read-${esc(b.id)}" aria-label="Read ${esc(b.title)}"><span class="cover">${src ? `<img src="${esc(src)}" alt="" draggable="false">` : ''}</span></a>
+  return `<li><a class="book" href="#read-${esc(b.id)}" aria-label="Read ${esc(b.title)}"><span class="cover"${src || !b.sample ? '' : ` data-late="${esc(b.id)}"`}>${src ? `<img src="${esc(src)}" alt="" draggable="false">` : ''}</span></a>
     <div class="under"><div><h3>${esc(b.title)}</h3><p>${esc(b.author || `${b.pages} pages`)}</p></div><button type="button" class="dots" data-edit="${esc(b.id)}" aria-label="Edit ${esc(b.title)}">${icon('dots')}</button></div>
     ${b.finished ? `<p class="state">${icon('check')} Finished</p>` : reading(b) ? `<p class="state"><i><i style="width:${done}%"></i></i> Page ${b.page} of ${b.pages}</p>` : ''}</li>`;
 }
@@ -61,6 +75,7 @@ function draw() {
   const going = q || filtering || shelf !== 'All' ? [] : mine.filter(reading).sort((a, b) => b.opened - a.opened).slice(0, 6);
   $('going').hidden = !going.length; $('going-list').innerHTML = going.map(card).join('');
   $('shelf').innerHTML = list.map(card).join('');
+  near.disconnect(); waiting.clear(); for (const spot of document.querySelectorAll('[data-late]')) near.observe(spot);
   $('empty').hidden = !!list.length; $('empty').textContent = filtering ? 'No book matches these filters. A book only shows here once its details are filled in: use the three dots under a book.' : q ? `No book matches “${$('search').value.trim()}”.` : 'This shelf is empty. Add a PDF to fill it.';
 }
 function drawFilters(mine) {

@@ -11,7 +11,10 @@ It lives in `public/storyloft` and is served with the classroom app at `/storylo
 | `js/reader.js` | The reading screen: zoom, bookmarks, all pages, Read to me. |
 | `js/main.js` | The bookshelf, adding and editing books. |
 | `js/store.js` | Saves books in the browser (IndexedDB). |
-| `js/samples.js` | The list of built-in books: 118 original books: 40 for ages 3 to 5, 35 for ages 5 to 7, 20 for ages 9 to 12, 20 for 13 and over, and 3 others. |
+| `js/samples.js` | The list of built-in books: 418 original books. 300 of them are the reading-level series (see `lv*.js`), and the other 118 are the older picture and chapter books. |
+| `js/levels.js` | Turns plain text into reading-level books and comics, and draws comic panels, speech bubbles and the level badge on covers. |
+| `js/lv0a.js` to `js/lv4b.js` | The reading-level series, ten books in each: `lv0` is Pre-A1, `lv1` A1, `lv2` A2, `lv3` B1 and `lv4` B2+. Eight of the 30 series are comics. |
+| `js/cast.js` | More picture words for the scenes: animals, heroes, monsters, food and things. |
 | `js/young.js`, `js/collage.js`, `js/bold.js`, `js/playful.js`, `js/peek.js`, `js/scribble.js`, `js/quiet.js`, `js/cosy.js` | Five books each for ages 3 to 5, one art style to a file. |
 | `js/bold7.js`, `js/collage7.js` and the other files ending in `7` | Five books each for ages 5 to 7, in the same styles. |
 | `js/mid1.js`, `js/mid2.js`, `js/teen1.js`, `js/teen2.js` | Short chapter books for ages 9 to 12 and for 13 and over, written as plain text with a line of picture words for each page. |
