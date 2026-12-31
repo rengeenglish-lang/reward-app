@@ -29,13 +29,13 @@ Not in the box.
 Not behind the plant.
 @ inside dog:600:1.2 boy#:250
 Dog! What is in your bed?
-@ inside sock:250 sock:400 dog:650:1.1
+@ inside sock:100:.7 sock:200:.7 sock:300:.7 sock:400:.7 sock:500:.7 sock:150:.7:-110 sock:250:.7:-110 sock:350:.7:-110 sock:450:.7:-110 sock:550:.7:-110 sock:50:.7:-110 dog:760:.8
 My sock! And ten more socks!
 = Oh, Dog!
 # Where Is Baby Bear? | wood | forest land bear:300:1.8 bear:640:.9
 @ forest land bear!:450:1.2
 Baby Bear! Where are you?
-@ forest land bear:250 cave:640:.8
+@ forest land bear:250 cave:640:.8 bat:640:.5:-120
 In the cave? No, that is a bat.
 @ sea bear:250 fish:640
 In the river? No, that is a fish.
@@ -119,9 +119,9 @@ Oh! It is Grandpa!
 # Up and Down | teal | hills land ladder:450:1.4 cat:620
 @ hills land stairs:450 boy:200
 The boy goes up.
-@ clouds birds:450:1.4
+@ hills land bird:250:1:-110 bird:460:1:-230 bird:660:1:-340
 The birds go up.
-@ clouds hills land balloon:450:1.2
+@ clouds hills land balloon:450:.7
 The balloon goes up.
 @ rain clouds land puddle:450
 The rain comes down.
@@ -147,7 +147,7 @@ Out you go, Frog!
 `.replaceAll(' bed:450:.1', '').replace('wood hills land leaf', 'hills land leaf').replace('@ night stars', '@ ~night stars')),
 ...series({ ...L, id: 'first', name: 'First Facts', kind: 'Non-fiction', category: 'Science' }, `
 # A Seed Grows | wood | sun:660 hills land flower:450:2.2
-@ land hills
+@ land hills pear:450:.22:0
 This is a seed. It is small.
 @ rain clouds hills land
 It drinks the rain.
@@ -219,7 +219,7 @@ At night we sleep.
 # Things That Go | day | road car:300:1.2 bike:650:1.1
 @ city road car:450:1.2
 A car goes on the road.
-@ mountains land train:450:.9
+@ mountains land train:570:.6
 A train goes on the track.
 @ sea ship:450
 A ship goes on the sea.
@@ -244,7 +244,7 @@ A lion has a cub.
 @ hills land woman:330 baby:600
 And we have babies!
 = Hello, baby!
-# Colours Everywhere | day | balloon:250:1.1 balloon:660:1.1 clouds land | Science
+# Colours Everywhere | day | balloon:250:.8 balloon:660:.8 clouds land | Science
 @ hills land apple:450:1.8
 Red is an apple.
 @ ~day sun:450:2 hills land
@@ -272,7 +272,7 @@ Five hens. Cluck!
 @ hills land man:250 tree:600
 One farmer. Good morning!
 = Moo, oink, baa!
-# What Is the Weather? | storm | rain clouds land umbrella:450:2
+# What Is the Weather? | storm | rain clouds land umbrella:450:1.2
 @ ~day sun:450:1.5 hills land
 It is sunny.
 @ ~storm rain clouds hills land
@@ -326,7 +326,7 @@ Wash your hands.
 @ inside bubbles monster:450:1.1
 Wash your face.
 @ inside bubbles monster:450:1.2
-Wash your ten green toes.
+Wash your ten big toes.
 @ inside monster:450:.8:0:pink
 Oh! Gub is PINK!
 = Clean and pink!
@@ -386,10 +386,10 @@ Hello! I am Ada. I am scared of monsters.
 @ ~night stars moon:640 land girl:560 monster:300
 Hello! I am Gub. I am scared of girls!
 = Good night, Ada. Good night, Gub.
-# Gub's Birthday | rose | inside cake:450:1.8 monster:180:1.1 balloon:720
+# Gub's Birthday | rose | inside cake:450:1.8 monster:180:1.1 balloon:740:.7
 @ inside monster:450
 Today I am five!
-@ inside monster:300 balloon:640
+@ inside monster:300 balloon:640:.65
 A balloon for Gub.
 @ inside monster:250 gift:600:1.2
 A present for Gub.

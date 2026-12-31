@@ -241,7 +241,7 @@ dog> A good ghost!
 @ stars moon:300 land ghost:500
 ghost> Thank you! Boo!
 = Good night. Boo!
-# It Is Raining | storm | rain clouds land umbrella:450:1.7 dog:680
+# It Is Raining | storm | rain clouds land umbrella:450:1.15 dog:680
 @ rain clouds land dog:450
 dog> It is raining!
 @ rain clouds land robot!:300 dog:620
@@ -397,14 +397,14 @@ A hen with a pen.
 @ inside bee:560 cup:300:1.3
 A bee with some tea!
 = Can you rhyme too?
-# Hop, Pop, Stop! | day | hills land frog:320:1.4 balloon:660:1.2
+# Frog Goes Up | day | hills land frog:320:1.4 balloon:660:.9
 @ hills land frog:450
 Frog can hop.
-@ hills land frog:300 balloon:640
+@ hills land frog:300 balloon:640:.65
 Hop, hop, hop.
-@ hills land frog:450 balloon:450:.8:-150
+@ hills land frog:450 balloon:450:.42:-170
 Hop on top!
-@ hills land balloon:450:1.4
+@ hills land balloon:450:.75
 Oh no! Stop!
 @ hills land frog!:450
 POP! POP! POP!
@@ -453,14 +453,14 @@ What is that? A bat!
 @ hills land cat:250 bat:460 girl:680
 A bat, a cat and a flat, flat hat.
 = Fancy that!
-# Snail on a Train | teal | hills land train:450:1.2 snail:260:.9:-190
+# Snail on a Train | teal | hills land train:570:.62 snail:450:.7:-112
 @ hills land snail:450:1.4
 Snail is slow.
-@ hills land snail:300 train:600:.8
+@ hills land snail:200:.6 train:690:.45
 Snail sees a train.
-@ hills land rain train:450:.8
+@ hills land rain train:570:.6
 Snail is on the train in the rain.
-@ mountains land train:450:.8
+@ mountains land train:570:.6
 Snail goes to Spain!
 @ sun:640 sea palm:680 snail:300:1.4
 Sun! No rain in Spain.
