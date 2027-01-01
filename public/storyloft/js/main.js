@@ -2,6 +2,8 @@ import { allBooks, addBook, saveBook, removeBook, settings, lasting } from './st
 import { openPdf, openSample, BookError } from './source.js';
 import { samples } from './samples.js';
 import { Flipper } from './flip.js';
+import { watchPeeks } from './thumb.js';
+import { drawBanner } from './banner.js';
 import { openReader, closeReader, current } from './reader.js';
 
 const $ = (id) => document.getElementById(id);
@@ -23,7 +25,7 @@ const valueOf = (f, b) => (f.of ? f.of(b) : b[f.id]);
 const passes = (b, except) => FILTERS.every((f) => f.id === except || !picked[f.id].size || picked[f.id].has(valueOf(f, b)));
 let openFilter = '';
 const icon = (name) => `<svg aria-hidden="true"><use href="#i-${name}"/></svg>`;
-let books = [], shelf = 'All', hero;
+let books = [], shelf = 'All', hero, banner;
 const covers = new Map();
 
 async function start() {
@@ -33,6 +35,7 @@ async function start() {
   try { saved = await allBooks(); } catch (error) { console.error(error); notice('Your saved books could not be read. Reload the page to try again.', true); }
   const byId = new Map(saved.map((b) => [b.id, b]));
   books = [...saved.filter((b) => !b.sample), ...samples.map(({ id, title, author, category, lang, age, level, kind, format, pages }, i) => ({ id, sample: true, title, author, category, lang, age, level, kind, format, pages: pages.length, added: -i, ...byId.get(id) }))];
+  banner = drawBanner($('banner'), nextOf);
   draw(); heroBook(); if (!lasting) notice('This browser is blocking storage, so books you add will be gone when you close the page.', true);
   route();
 }
@@ -52,7 +55,14 @@ async function drawCovers() {
   drawing = false;
 }
 
+// ---- the banner: "Start reading" opens the book in the series that is under way, or the first one not read yet ----
+function nextOf(ids) {
+  const list = ids.map((id) => books.find((b) => b.id === id)).filter((b) => b && !b.hidden);
+  return (list.find(reading) || list.find((b) => !b.finished) || list[0] || { id: ids[0] }).id;
+}
+
 // ---- shelves ----
+const TAB = { All: 'all', Favourites: 'fav', Stories: 'stories', Science: 'science', Numbers: 'numbers', Languages: 'languages', History: 'history', Animals: 'animals', Comics: 'comics', Other: 'other' };
 function cover(b) {
   if (!covers.has(b.id) && b.cover) covers.set(b.id, URL.createObjectURL(b.cover));
   return covers.get(b.id) || '';
@@ -61,7 +71,7 @@ const reading = (b) => b.opened && !b.finished && b.page > 1;
 function card(b) {
   const src = cover(b), done = Math.round((b.page || 1) / b.pages * 100);
   return `<li><a class="book" href="#read-${esc(b.id)}" aria-label="Read ${esc(b.title)}"><span class="cover"${src || !b.sample ? '' : ` data-late="${esc(b.id)}"`}>${src ? `<img src="${esc(src)}" alt="" draggable="false">` : ''}</span></a>
-    <div class="under"><div><h3>${esc(b.title)}</h3><p>${esc(b.author || `${b.pages} pages`)}</p></div><button type="button" class="dots" data-edit="${esc(b.id)}" aria-label="Edit ${esc(b.title)}">${icon('dots')}</button></div>
+    <div class="under"><div><h3>${esc(b.title)}</h3>${b.author ? `<p>${esc(b.author)}</p>` : ''}<p class="count">${icon('pages')} ${b.pages} ${b.pages === 1 ? 'page' : 'pages'}</p></div><button type="button" class="heart" data-fav="${esc(b.id)}" aria-pressed="${!!b.fav}" aria-label="Favourite: ${esc(b.title)}" title="${b.fav ? 'Remove from favourites' : 'Add to favourites'}">${icon('heart')}</button><button type="button" class="dots" data-edit="${esc(b.id)}" aria-label="Edit ${esc(b.title)}">${icon('dots')}</button></div>
     ${b.finished ? `<p class="state">${icon('check')} Finished</p>` : reading(b) ? `<p class="state"><i><i style="width:${done}%"></i></i> Page ${b.page} of ${b.pages}</p>` : ''}</li>`;
 }
 function draw() {
@@ -69,7 +79,7 @@ function draw() {
   const have = CATEGORIES.filter((x) => mine.some((b) => b.category === x));
   if (mine.some((b) => b.fav)) have.unshift('Favourites');
   if (shelf !== 'All' && !have.includes(shelf)) shelf = 'All';
-  $('chips').innerHTML = ['All', ...have].map((x) => `<button type="button" data-shelf="${x}" aria-pressed="${x === shelf}">${x === 'All' ? 'All books' : x}</button>`).join('');
+  $('chips').innerHTML = ['All', ...have].map((x) => `<button type="button" data-shelf="${x}" aria-pressed="${x === shelf}"><svg class="tab-${TAB[x] || 'other'}" aria-hidden="true"><use href="#t-${TAB[x] || 'other'}"/></svg>${x === 'All' ? 'All books' : x}</button>`).join('');
   drawFilters(mine); const filtering = FILTERS.some((f) => picked[f.id].size);
   const list = mine.filter((b) => passes(b) && (shelf === 'All' || (shelf === 'Favourites' ? b.fav : b.category === shelf)) && (!q || `${b.title} ${b.author}`.toLocaleLowerCase().includes(q))).sort((a, b) => b.added - a.added);
   const going = q || filtering || shelf !== 'All' ? [] : mine.filter(reading).sort((a, b) => b.opened - a.opened).slice(0, 6);
@@ -98,7 +108,7 @@ async function change(b, changes) {
 
 // ---- the book in the hero is a real one: turn it ----
 function heroBook() {
-  if (hero || current()) return;
+  if (hero || current() || !$('hero-stage')) return;
   const canvas = Object.assign(document.createElement('canvas'), { id: 'hero-book' });
   canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', 'An open picture book. Drag a page to turn it.');
   $('hero-stage').prepend(canvas);
@@ -172,10 +182,11 @@ for (const b of document.querySelectorAll('dialog [data-close]')) b.addEventList
 function route() {
   const id = location.hash.startsWith('#read-') ? location.hash.slice(6) : '', b = books.find((x) => x.id === id);
   if (b) { if (current()?.book === b) return; dropHero(); $('library').inert = true; openReader(b, { save: (changes) => change(b, changes), askPassword: (wrong) => askPassword(b.title, wrong) }); }
-  else { const was = current()?.book.id; closeReader(); $('library').inert = false; draw(); heroBook(); if (was) document.querySelector(`#shelf a[href="#read-${was}"]`)?.focus(); }
+  else { const was = current()?.book.id; closeReader(); $('library').inert = false; banner?.(nextOf); draw(); heroBook(); if (was) document.querySelector(`#shelf a[href="#read-${was}"]`)?.focus(); }
 }
 addEventListener('hashchange', route);
 $('search').addEventListener('input', draw);
+watchPeeks(document.getElementById('library'), (id) => books.find((x) => x.id === id));
 $('filters').innerHTML = FILTERS.map((f) => `<button type="button" id="f-${f.id}" data-filter="${f.id}" aria-expanded="false" aria-controls="f-panel">${f.name}</button>`).join('') + '<button type="button" id="f-clear" hidden>Clear filters</button>';
 $('filters').addEventListener('click', (e) => {
   const id = e.target.dataset.filter;
@@ -187,6 +198,13 @@ $('f-panel').addEventListener('change', (e) => { const set = picked[openFilter];
 $('f-panel').addEventListener('keydown', (e) => { if (e.key === 'Escape') { const id = openFilter; openFilter = ''; draw(); $(`f-${id}`).focus(); } });
 $('chips').addEventListener('click', (e) => { const x = e.target.closest('[data-shelf]')?.dataset.shelf; if (x) { shelf = x; draw(); document.querySelector(`[data-shelf="${x}"]`)?.focus(); } });
 document.addEventListener('click', (e) => { const id = e.target.closest('[data-edit]')?.dataset.edit; if (id) edit(id); });
+// The heart saves a favourite in this browser, like the Favourite box in the Edit window. Only the hearts change, so the shelf keeps its place.
+document.addEventListener('click', (e) => {
+  const id = e.target.closest('[data-fav]')?.dataset.fav, b = id && books.find((x) => x.id === id); if (!b) return;
+  const had = books.some((x) => x.fav && !x.hidden); change(b, { fav: !b.fav });
+  for (const h of document.querySelectorAll('[data-fav]')) if (h.dataset.fav === id) { h.setAttribute('aria-pressed', b.fav); h.title = b.fav ? 'Remove from favourites' : 'Add to favourites'; }
+  if (shelf === 'Favourites' || had !== books.some((x) => x.fav && !x.hidden)) { draw(); document.querySelector(`[data-fav="${CSS.escape(id)}"]`)?.focus(); }
+});
 for (const b of document.querySelectorAll('[data-add]')) b.addEventListener('click', () => $('file').click());
 $('file').addEventListener('change', () => { add($('file').files); $('file').value = ''; });
 let over = 0;
