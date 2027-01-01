@@ -54,13 +54,13 @@ function flow(text, width) { const out = ['']; for (const w of text.split(' ')) 
 /** As few lines as fit, then evened out so that no word is left on its own. */
 function wrap(text, width) { const lines = flow(text, width).length; let w = width; while (w > 120 && flow(text, w - 10).length === lines) w -= 10; return flow(text, w); }
 
-/** @param art a painted cover picture, drawn in place of the cover's own art when there is one */
+/** @param art a painted picture, drawn in place of the page's own art when there is one: 900x1120 on a cover, 900x800 above the words on an inner page */
 export function drawSample(ctx, book, index, w, h, art = null) {
   const page = book.pages[index]; c = ctx;
   c.save(); c.scale(w / SAMPLE_W, h / SAMPLE_H); c.fillStyle = '#fffdf7'; c.fillRect(0, 0, 900, 1120);
   if (page.panels) { drawComic(book, page, index); c.restore(); return; }
   if (book.print && !page.cover) { drawStory(book, page, index); c.restore(); return; }
-  c.save(); if (!page.cover) { c.beginPath(); c.rect(0, 0, 900, 800); c.clip(); } if (art && page.cover) c.drawImage(art, 0, 0, 900, 1120); else page.draw(); c.restore();
+  c.save(); if (!page.cover) { c.beginPath(); c.rect(0, 0, 900, 800); c.clip(); } if (art) c.drawImage(art, 0, 0, 900, page.cover ? 1120 : 800); else page.draw(); c.restore();
   if (book.series && page.cover && !page.back) drawBand(book);
   c.textAlign = 'center'; c.textBaseline = 'alphabetic';
   if (page.cover) {

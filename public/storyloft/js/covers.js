@@ -14,3 +14,20 @@ export function coverArt(id) {
   }));
   return loaded.get(id);
 }
+
+/** Painted inner pages: "<id>/<page>" keys listed here show ../pages/<id>/<page>.jpg (900x800) in the picture area of that page, in place of the drawn art. Taking a key out brings the old drawing back. */
+export const paintedPages = new Set([
+]);
+
+const pageLoaded = new Map();
+/** The painted picture for one inner page (page numbers count from 1), or null when it has none or it will not load. */
+export function pageArt(id, number) {
+  const key = `${id}/${number}`;
+  if (!paintedPages.has(key)) return Promise.resolve(null);
+  if (!pageLoaded.has(key)) pageLoaded.set(key, new Promise((resolve) => {
+    const img = new Image(); img.decoding = 'async';
+    img.onload = () => resolve(img); img.onerror = () => { pageLoaded.delete(key); resolve(null); };
+    img.src = new URL(`../pages/${key}.jpg`, import.meta.url).href;
+  }));
+  return pageLoaded.get(key);
+}
