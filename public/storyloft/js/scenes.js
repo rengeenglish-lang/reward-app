@@ -105,8 +105,11 @@ export function setLines(book, page) {
   page.text.split('\n').forEach((para, i) => { let t = '', x = i && !p.mid ? 34 : 0; for (const w of para.split(' ')) { const n = t ? `${t} ${w}` : w; if (t && c.measureText(n).width > 756 - x) { out.push({ t, x }); t = w; x = 0; } else t = n; } out.push({ t, x }); });
   return out;
 }
-export function drawStory(book, page, index) {
-  const p = PRINT[book.print]; c.save(); c.beginPath(); c.rect(0, 0, 900, p.art); c.clip(); scene(page.art, p.art, book.tones, { u: p.u, faced: !!p.u }); c.restore();
+/** @param art a painted picture (900x800) drawn in place of the scene, cut to the page's picture height from the middle */
+export function drawStory(book, page, index, art = null) {
+  const p = PRINT[book.print]; c.save(); c.beginPath(); c.rect(0, 0, 900, p.art); c.clip();
+  if (art) { const sh = art.naturalHeight * p.art / 800; c.drawImage(art, 0, (art.naturalHeight - sh) / 2, art.naturalWidth, sh, 0, 0, 900, p.art); } else scene(page.art, p.art, book.tones, { u: p.u, faced: !!p.u });
+  c.restore();
   let y = p.art + 58; c.fillStyle = '#23222c';
   if (page.title) { c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillStyle = book.ink; c.font = `800 44px "Baloo 2", sans-serif`; c.fillText(page.title, 72, y + 6); y += 58; c.fillStyle = '#23222c'; }
   c.textAlign = 'left'; c.textBaseline = 'alphabetic'; const lines = setLines(book, page);

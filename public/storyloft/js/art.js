@@ -59,7 +59,7 @@ export function drawSample(ctx, book, index, w, h, art = null) {
   const page = book.pages[index]; c = ctx;
   c.save(); c.scale(w / SAMPLE_W, h / SAMPLE_H); c.fillStyle = '#fffdf7'; c.fillRect(0, 0, 900, 1120);
   if (page.panels) { drawComic(book, page, index); c.restore(); return; }
-  if (book.print && !page.cover) { drawStory(book, page, index); c.restore(); return; }
+  if (book.print && !page.cover) { drawStory(book, page, index, art); c.restore(); return; }
   c.save(); if (!page.cover) { c.beginPath(); c.rect(0, 0, 900, 800); c.clip(); } if (art) c.drawImage(art, 0, 0, 900, page.cover ? 1120 : 800); else page.draw(); c.restore();
   if (book.series && page.cover && !page.back) drawBand(book);
   c.textAlign = 'center'; c.textBaseline = 'alphabetic';
