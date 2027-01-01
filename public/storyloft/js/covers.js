@@ -17,7 +17,7 @@ export function coverArt(id) {
 
 /** Painted inner pages: "<id>/<page>" keys listed here show ../pages/<id>/<page>.jpg (900x800) in the picture area of that page, in place of the drawn art. Taking a key out brings the old drawing back. */
 export const paintedPages = new Set([
-  'gub-1/2', 'gub-1/3', 'gub-1/4', 'gub-1/5', 'gub-1/6', 'gub-1/7', 'gub-2/2', 'gub-2/3', 'gub-2/4', 'gub-2/5', 'gub-2/6', 'gub-2/7', 'gub-3/2', 'gub-3/3', 'gub-3/4', 'gub-3/5', 'gub-3/6', 'moz-1/2', 'moz-1/3', 'moz-1/4', 'moz-1/5', 'moz-1/6', 'moz-1/7', 'moz-2/2', 'moz-2/3',
+  'gub-1/2', 'gub-1/3', 'gub-1/4', 'gub-1/5', 'gub-1/6', 'gub-1/7', 'gub-2/2', 'gub-2/3', 'gub-2/4', 'gub-2/5', 'gub-2/6', 'gub-2/7', 'gub-3/2', 'gub-3/3', 'gub-3/4', 'gub-3/5', 'gub-3/6', 'moz-1/2', 'moz-1/3', 'moz-1/4', 'moz-1/5', 'moz-1/6', 'moz-1/7', 'moz-2/2', 'moz-2/3', 'rhyme-1/2',
 ]);
 
 const pageLoaded = new Map();
