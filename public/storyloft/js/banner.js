@@ -5,6 +5,7 @@ import { painted } from './covers.js';
 const LEVELS = ['Pre-A1', 'A1', 'A2', 'B1', 'B2+'];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
 const tint = (ink, part) => `color-mix(in srgb, ${ink} ${part}%, #fff)`;
+const PASTEL = ['#e86a9a', '#7a6ee0', '#3aa0d8', '#3dbb8a', '#f29a4a', '#c46ad8', '#e0635a', '#4f8fe8'];
 
 /** Series in shelf order, kept only when every book in them has a painted cover. */
 export function collections(limit = 12) {
@@ -20,9 +21,9 @@ export function drawBanner(root, next) {
   if (!sets.length) { root.hidden = true; return; }
   root.innerHTML = `<button type="button" class="turn back" aria-label="Previous collections"><svg aria-hidden="true"><use href="#i-left"/></svg></button>
   <ul class="track">${sets.map((list, i) => {
-    const first = list[0], ink = first.ink || '#1b93a6', fan = list.slice(0, 5);
+    const first = list[0], ink = PASTEL[i % PASTEL.length], fan = list.slice(0, 5);
     return `<li class="set" style="--a:${tint(ink, 22)};--b:${tint(ink, 48)};--ink:${ink}" aria-label="${esc(first.series)}, ${list.length} books">
-      <span class="wash" aria-hidden="true"></span>
+      <span class="wash" aria-hidden="true" style="background-image:url('covers/${esc(list[Math.min(1, list.length - 1)].id)}.jpg')"></span>
       <h3>${esc(first.series)}</h3>
       <p class="about">${esc(first.level)} · ages ${esc(first.age)} · ${list.length} books</p>
       <span class="fan" aria-hidden="true">${fan.map((b, n) => `<span class="cover" style="--n:${n - (fan.length - 1) / 2}" data-late="${esc(b.id)}"></span>`).join('')}</span>
